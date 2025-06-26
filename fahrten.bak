@@ -1,0 +1,3135 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 13.3 (Ubuntu 13.3-1.pgdg16.04+1)
+-- Dumped by pg_dump version 13.3 (Ubuntu 13.3-1.pgdg16.04+1)
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: _dbupdater; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public._dbupdater (
+    lockowner text,
+    modelname text NOT NULL,
+    updatelock bigint NOT NULL,
+    version bigint NOT NULL
+);
+
+
+ALTER TABLE public._dbupdater OWNER TO postgres;
+
+--
+-- Name: auto; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.auto (
+    id bigint NOT NULL,
+    kennzeichen text
+);
+
+
+ALTER TABLE public.auto OWNER TO postgres;
+
+--
+-- Name: eo_pk_table; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.eo_pk_table (
+    name character varying(40),
+    pk bigint
+);
+
+
+ALTER TABLE public.eo_pk_table OWNER TO postgres;
+
+--
+-- Name: fahrer_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.fahrer_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.fahrer_seq OWNER TO postgres;
+
+--
+-- Name: fahrer; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.fahrer (
+    autoid bigint,
+    id bigint DEFAULT nextval('public.fahrer_seq'::regclass) NOT NULL,
+    nachname text,
+    vorname text,
+    status bigint,
+    password text
+);
+
+
+ALTER TABLE public.fahrer OWNER TO postgres;
+
+--
+-- Name: fahrerstammdaten; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.fahrerstammdaten (
+    fahrerid bigint NOT NULL,
+    stammdatenid bigint NOT NULL
+);
+
+
+ALTER TABLE public.fahrerstammdaten OWNER TO postgres;
+
+--
+-- Name: fahrt_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.fahrt_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.fahrt_seq OWNER TO postgres;
+
+--
+-- Name: fahrt; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.fahrt (
+    ankunftszeit timestamp with time zone,
+    autoid bigint,
+    id bigint DEFAULT nextval('public.fahrt_seq'::regclass) NOT NULL,
+    kmende bigint,
+    kmstart bigint,
+    plz bigint,
+    startzeit timestamp with time zone,
+    strasse text,
+    zieleid bigint,
+    zieleid1 bigint,
+    kmgesamt bigint,
+    anlass text,
+    typ bigint
+);
+
+
+ALTER TABLE public.fahrt OWNER TO postgres;
+
+--
+-- Name: fahrtfahrer; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.fahrtfahrer (
+    fahrerid bigint NOT NULL,
+    fahrtid bigint NOT NULL
+);
+
+
+ALTER TABLE public.fahrtfahrer OWNER TO postgres;
+
+--
+-- Name: minijob_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.minijob_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.minijob_seq OWNER TO postgres;
+
+--
+-- Name: minijob; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.minijob (
+    bemerkungen character varying(10000000),
+    dauerminuten integer,
+    fahrerid integer,
+    id integer DEFAULT nextval('public.minijob_seq'::regclass) NOT NULL,
+    kalendertag1 date
+);
+
+
+ALTER TABLE public.minijob OWNER TO postgres;
+
+--
+-- Name: stammdaten_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.stammdaten_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.stammdaten_seq OWNER TO postgres;
+
+--
+-- Name: stammdaten; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.stammdaten (
+    hausnummer text,
+    id bigint DEFAULT nextval('public.stammdaten_seq'::regclass) NOT NULL,
+    ort text,
+    plz bigint,
+    strasse text
+);
+
+
+ALTER TABLE public.stammdaten OWNER TO postgres;
+
+--
+-- Name: ziele_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.ziele_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER TABLE public.ziele_seq OWNER TO postgres;
+
+--
+-- Name: ziele; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ziele (
+    bezeichnung text,
+    id bigint DEFAULT nextval('public.ziele_seq'::regclass) NOT NULL,
+    ort text,
+    plz bigint,
+    strasse text
+);
+
+
+ALTER TABLE public.ziele OWNER TO postgres;
+
+--
+-- Data for Name: _dbupdater; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public._dbupdater (lockowner, modelname, updatelock, version) FROM stdin;
+\N	FahrtenBuch	0	7
+\.
+
+
+--
+-- Data for Name: auto; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.auto (id, kennzeichen) FROM stdin;
+1	WES JS 646
+2	WES JS 979
+\.
+
+
+--
+-- Data for Name: eo_pk_table; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.eo_pk_table (name, pk) FROM stdin;
+Fahrer	1
+Stammdaten	1
+Ziele	5
+Auto	2
+Fahrt	48
+\.
+
+
+--
+-- Data for Name: fahrer; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.fahrer (autoid, id, nachname, vorname, status, password) FROM stdin;
+\N	1	Schulze	Jens	\N	jj
+\N	2	\N	\N	\N	\N
+\N	3	Schulze	Josephine	\N	\N
+\.
+
+
+--
+-- Data for Name: fahrerstammdaten; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.fahrerstammdaten (fahrerid, stammdatenid) FROM stdin;
+\.
+
+
+--
+-- Data for Name: fahrt; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.fahrt (ankunftszeit, autoid, id, kmende, kmstart, plz, startzeit, strasse, zieleid, zieleid1, kmgesamt, anlass, typ) FROM stdin;
+2016-12-13 00:00:00+01	\N	342	\N	\N	\N	2016-12-13 00:00:00+01	\N	1	2	49	Turbinen praxis gehen  nicht	3
+2016-10-13 00:00:00+02	\N	330	\N	\N	\N	2016-10-13 00:00:00+02	\N	1	2	49	Praxis Stuhl mit Turbine Fehlfunktion	3
+2016-10-14 00:00:00+02	\N	331	\N	\N	\N	2016-10-14 00:00:00+02	\N	1	2	49	Computerwartung	3
+2016-10-15 00:00:00+02	\N	332	\N	\N	\N	2016-10-18 00:00:00+02	\N	1	2	49	Wohnungsabnahme Alkan	2
+2016-10-24 00:00:00+02	\N	333	\N	\N	\N	2016-10-24 00:00:00+02	\N	1	2	49	Wohnungsabnahme Zimmermann	2
+2016-06-19 00:00:00+02	\N	300	\N	\N	\N	2016-06-19 00:00:00+02	\N	1	2	49	Medisign Abrechnung war nicht möglich Fahrt am Sonntag!	3
+2016-06-22 00:00:00+02	\N	301	\N	\N	\N	2016-06-22 00:00:00+02	\N	1	2	49	Wohnungsübergabe Celik	2
+2016-06-28 00:00:00+02	\N	302	\N	\N	\N	2016-06-28 00:00:00+02	\N	1	2	49	Stuhl -1- reparieren	3
+2016-07-06 00:00:00+02	\N	303	\N	\N	\N	2016-07-06 00:00:00+02	\N	1	2	49	Pressluft (Kompressor) defekt. Notfall	3
+2016-07-07 00:00:00+02	\N	304	\N	\N	\N	2016-07-07 00:00:00+02	\N	1	2	49	Server ausgefallen falsche IP nach Update	3
+2016-07-09 00:00:00+02	\N	305	\N	\N	\N	2016-07-09 00:00:00+02	\N	1	2	49	Stuhlreparaturen Turbine Stuhl -3-, Wasser Stuhl-1-	3
+2016-07-10 00:00:00+02	\N	306	\N	\N	\N	2016-07-10 00:00:00+02	\N	1	2	49	Computerumbau in Röntgenraum 	3
+2015-03-18 09:00:00+01	\N	25	\N	\N	\N	2015-03-18 08:00:00+01	\N	1	3	57	Statik überprüft	0
+2015-03-19 12:00:00+01	\N	27	\N	\N	\N	2015-03-19 11:00:00+01	\N	1	3	57	Fenster für Statik überprüfen, Bestellung für Fussboden Behandlungszimmer 3+4 Steves bestellen	0
+2016-10-25 00:00:00+02	\N	334	\N	\N	\N	2016-10-25 00:00:00+02	\N	1	2	49	Düsseldorf Prüfung	3
+2016-07-15 00:00:00+02	\N	307	\N	\N	\N	2016-07-15 00:00:00+02	\N	1	2	49	Neuer Kompressor (Dürr) installieren	3
+2016-07-18 00:00:00+02	\N	308	\N	\N	\N	2016-07-18 00:00:00+02	\N	1	2	49	Kamera Wasserschaden Firma Rohr um 8:00	2
+2016-07-19 00:00:00+02	\N	309	\N	\N	\N	2016-07-19 00:00:00+02	\N	1	2	49	Isolierung Heizungsraum teil -1- Schornsteinfeger ENV	2
+2016-07-20 00:00:00+02	\N	310	\N	\N	\N	2016-07-20 00:00:00+02	\N	1	2	49	Isolierung Heizungsraum teil -2- Schornsteinfeger ENV	2
+2016-07-20 00:00:00+02	\N	311	\N	\N	\N	2016-07-20 00:00:00+02	\N	1	2	49	treffen mit Apobank für Darlehen Rosenhof 	3
+2016-07-21 00:00:00+02	\N	312	\N	\N	\N	2016-07-21 00:00:00+02	\N	1	2	49	Stromausfall wegen Wasser auf Elektrik	3
+2016-08-09 00:00:00+02	\N	313	\N	\N	\N	2016-08-09 00:00:00+02	\N	1	2	49	Abnahme Wohnung Bialek 3 Zimmer	2
+2016-08-11 00:00:00+02	\N	314	\N	\N	\N	2016-08-11 00:00:00+02	\N	1	2	49	Zimmer -3- Turbine läuft nicht	3
+2016-09-13 00:00:00+02	\N	315	\N	\N	\N	2016-09-13 00:00:00+02	\N	1	2	49	Zimmer -2- Turbine läuft nicht	3
+2016-09-23 00:00:00+02	\N	316	\N	\N	\N	2016-09-23 00:00:00+02	\N	1	2	49	Warmwasser Alkan defekt 	2
+2016-09-24 00:00:00+02	\N	317	\N	\N	\N	2016-09-24 00:00:00+02	\N	1	2	49	Stuhle Zimmer-2- defekt 	3
+2016-09-25 00:00:00+02	\N	318	\N	\N	\N	2016-09-25 00:00:00+02	\N	1	2	49	Alkan Kündigung	2
+2016-09-26 00:00:00+02	\N	319	\N	\N	\N	2016-09-26 00:00:00+02	\N	1	2	49	Petrawitz Wohnung Terrasse -1- Interessent	2
+2016-10-04 00:00:00+02	\N	329	\N	\N	\N	2016-10-04 00:00:00+02	\N	1	2	49	Fliethmann Besprechung Rasenmäherkauf	2
+2016-10-28 00:00:00+02	\N	335	\N	\N	\N	2016-10-28 00:00:00+02	\N	1	2	49	Zimmermann Renovierung der Wohnung	2
+2016-11-12 00:00:00+01	\N	336	\N	\N	\N	2016-11-12 00:00:00+01	\N	1	2	49	Elektriker Wohnung Zimmermann treffen lanfermann	2
+2016-11-13 00:00:00+01	\N	337	\N	\N	\N	2016-11-13 00:00:00+01	\N	1	2	49	Absicherung Türen neue Schlösser eingebaut wegen Einbruch	3
+2017-01-07 00:00:00+01	\N	348	\N	\N	\N	2017-01-07 00:00:00+01	\N	1	2	49	Heizung Dachziegel installieren	2
+2016-11-23 00:00:00+01	\N	338	\N	\N	\N	2016-11-23 00:00:00+01	\N	1	2	49	Absicherung Türen ein neues weiteres Schlösser eingebaut wegen Einbruch	3
+2016-11-01 00:00:00+01	\N	339	\N	\N	\N	2016-12-01 00:00:00+01	\N	1	2	49	Waschkeller Schlüssel	2
+2016-11-02 00:00:00+01	\N	340	\N	\N	\N	2016-12-02 00:00:00+01	\N	1	2	49	Müll nicht abgeholt gelbe Tonne	2
+2016-12-09 00:00:00+01	\N	341	\N	\N	\N	2016-12-09 00:00:00+01	\N	1	2	49	Schlüssel Waschkeller passen nicht	2
+2016-12-14 00:00:00+01	\N	344	\N	\N	\N	2016-12-14 00:00:00+01	\N	1	2	49	Interessenten Wohnung zeigen 2 og rechts	2
+2016-12-15 00:00:00+01	\N	345	\N	\N	\N	2016-12-15 00:00:00+01	\N	1	2	49	wohnungsübergabe choleva	2
+2016-12-16 00:00:00+01	\N	346	\N	\N	\N	2016-12-16 00:00:00+01	\N	1	2	49	Mietvertrag Altenheim ausfüllen	2
+2015-03-20 13:00:00+01	\N	30	\N	\N	\N	2015-03-20 12:00:00+01	\N	1	3	15	Elektriker SAT Anlage	0
+2016-12-21 00:00:00+01	\N	347	\N	\N	\N	2016-12-21 00:00:00+01	\N	1	2	49	Bockting Gasleitung installieren Wohnung DG links	2
+2016-12-13 00:00:00+01	\N	343	\N	\N	\N	2016-12-13 00:00:00+01	\N	1	2	49	Rauchmelder -neue Verordnung- eingebaut Woh-1- und Woh-2-	2
+2017-01-19 00:00:00+01	\N	353	\N	\N	\N	2017-01-19 00:00:00+01	\N	1	2	49	Wasschaden Pawlicki	2
+2017-01-10 00:00:00+01	\N	349	\N	\N	\N	2017-01-10 00:00:00+01	\N	1	2	120	Düsseldorf Auffälligkeitsprüfung	3
+2017-01-15 00:00:00+01	\N	350	\N	\N	\N	2017-01-15 00:00:00+01	\N	1	2	49	Wohnungsübergabe Pawlicki	2
+2017-01-23 00:00:00+01	\N	351	\N	\N	\N	2017-01-23 00:00:00+01	\N	1	2	49	Installation Zarge Pqlikci	2
+2017-01-21 00:00:00+01	\N	354	\N	\N	\N	2017-01-21 00:00:00+01	\N	1	2	49	Installation Zarge Pqlikci	2
+2017-01-25 00:00:00+01	\N	355	\N	\N	\N	2017-01-25 00:00:00+01	\N	1	2	49	Drucker Oki kaputt	3
+2016-10-02 00:00:00+02	\N	320	\N	\N	\N	2016-10-02 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	2
+2017-03-15 00:00:00+01	\N	367	\N	\N	\N	2017-03-15 00:00:00+01	\N	1	1	49	druckereinrichtung Praxis	3
+2016-09-29 00:00:00+02	\N	326	\N	\N	\N	2016-09-29 00:00:00+02	\N	\N	1	49	Petrawitz Interessentin	2
+2017-01-04 00:00:00+01	\N	352	\N	\N	\N	2017-01-04 00:00:00+01	\N	1	2	140	Fahrt zu Seilhorst wegen Aussage für Sonnberger Iserlohn	3
+2017-01-26 00:00:00+01	\N	356	\N	\N	\N	2017-01-26 00:00:00+01	\N	1	2	49	Server backup 	3
+2017-02-28 00:00:00+01	\N	357	\N	\N	\N	2017-02-28 00:00:00+01	\N	1	1	49	Wasserschaden Pawlicki	2
+2018-04-03 00:00:00+02	\N	496	\N	\N	\N	2018-04-03 00:00:00+02	\N	2	1	49	Zimmer -3- Abssaugung defekt 	3
+2016-02-10 00:00:00+01	\N	253	\N	\N	\N	2016-02-10 00:00:00+01	\N	2	1	15	\N	2
+2017-02-27 00:00:00+01	\N	358	\N	\N	\N	2017-02-27 00:00:00+01	\N	1	1	49	Praxis Einbruchschaden beheben	3
+2017-02-25 00:00:00+01	\N	359	\N	\N	\N	2017-02-25 00:00:00+01	\N	1	1	49	Einbruchschaden Praxis	3
+2015-07-06 19:00:00+02	\N	85	\N	\N	\N	2015-07-06 18:00:00+02	\N	1	3	70	Landstrasse wegen Stau. Fenstereinbau überwachen	0
+2017-03-01 00:00:00+01	\N	360	\N	\N	\N	2017-03-01 00:00:00+01	\N	1	1	49	Müll Renovierung 210 2OGlinks entsorgen	2
+2017-03-02 00:00:00+01	\N	361	\N	\N	\N	2017-03-02 00:00:00+01	\N	1	1	49	Druckereinrichtung OKI	3
+2015-08-03 00:00:00+02	\N	104	\N	\N	\N	2015-08-03 00:00:00+02	\N	1	2	15	\N	0
+2017-03-03 00:00:00+01	\N	362	\N	\N	\N	2017-03-03 00:00:00+01	\N	1	1	49	Wohnungsbesichtigung EG	2
+2017-03-06 00:00:00+01	\N	363	\N	\N	\N	2017-03-06 00:00:00+01	\N	1	1	49	Neuer Mietvertrag mit Mieter Wohnung EG abgeschlossen	2
+2018-04-04 00:00:00+02	\N	497	\N	\N	\N	2018-04-04 00:00:00+02	\N	2	1	420	Fahrt zur Firma Thomas (Hersteller der Stühle) um Ersatzteile abzuholen 	3
+2015-05-22 22:00:00+02	\N	63	\N	\N	\N	2015-05-22 21:00:00+02	\N	2	1	15	\N	0
+2017-03-07 00:00:00+01	\N	364	\N	\N	\N	2017-03-07 00:00:00+01	\N	1	1	49	Wohnung 212 EG Keller Kleeräumen. Mieter hat nicht gezahlt und alles zurückgelassen.	2
+2017-03-08 00:00:00+01	\N	365	\N	\N	\N	2017-03-08 00:00:00+01	\N	1	1	49	Druckerinstallation Praxis neu HP Drucker!	3
+2017-03-09 00:00:00+01	\N	366	\N	\N	\N	2017-03-09 00:00:00+01	\N	1	1	49	Anhänger nach OB für Müllentsorgung Wohnung 212 EG	2
+2017-03-16 00:00:00+01	\N	368	\N	\N	\N	2017-03-16 00:00:00+01	\N	1	1	49	neues Schloss Mietereingang 212 Problem Petrawitz	2
+2015-05-28 20:00:00+02	\N	66	\N	\N	\N	2015-05-28 19:00:00+02	\N	1	3	15	Termine  für Gerüstbauer 	0
+2017-03-17 00:00:00+01	\N	369	\N	\N	\N	2017-03-17 00:00:00+01	\N	1	1	49	Müll wurde nicht abgeholt	2
+2018-04-05 00:00:00+02	\N	498	\N	\N	\N	2018-04-05 00:00:00+02	\N	2	1	49	Hausmeister Pflege Fassade Gespräch	2
+2018-04-06 00:00:00+02	\N	499	\N	\N	\N	2018-04-06 00:00:00+02	\N	2	1	45	Zimmer -3- Abssaugung repariert und funktioniert nun wieder	3
+2018-04-07 00:00:00+02	\N	500	\N	\N	\N	2018-04-07 00:00:00+02	\N	2	1	45	Procedia Update eingespielt auf Version 61a für Quartalsabrechnung	3
+2018-04-08 00:00:00+02	\N	501	\N	\N	\N	2018-04-08 00:00:00+02	\N	2	1	45	Kompressor -Dürr- defekt	3
+2015-06-02 16:00:00+02	\N	69	\N	\N	\N	2015-06-02 15:00:00+02	\N	1	3	15	steine für F90 in den Keller abliefern	0
+2018-04-09 00:00:00+02	\N	502	\N	\N	\N	2018-04-09 00:00:00+02	\N	2	1	45	Kompressor -Dürr- defekt Ersatzgerät	3
+2018-04-10 00:00:00+02	\N	503	\N	\N	\N	2018-04-10 00:00:00+02	\N	2	1	45	Zimmer Tray defekt Wasser aus allen Instrumenten.	3
+2018-04-12 00:00:00+02	\N	504	\N	\N	\N	2018-04-12 00:00:00+02	\N	2	1	45	noch immer defekt Kompressor	3
+2015-06-04 10:00:00+02	\N	71	\N	\N	\N	2015-06-04 09:00:00+02	\N	1	3	15	Fliesen für Hausmeisterwohnung bringen	0
+2015-06-16 22:00:00+02	\N	73	\N	\N	\N	2015-06-16 11:00:00+02	\N	1	3	15	Anlieferung von Heizkörpern für Seegers Wohnung.\r\n	0
+2015-06-18 13:00:00+02	\N	75	\N	\N	\N	2015-06-18 12:00:00+02	\N	1	3	15	Abnahme der Praxis durch das technische Rathaus	0
+2015-06-24 23:00:00+02	\N	79	\N	\N	\N	2015-06-24 11:00:00+02	\N	1	3	15	Treffen Mieter Wohnung Steffen hausmesiter	0
+2015-06-25 14:00:00+02	\N	80	\N	\N	\N	2015-06-25 11:00:00+02	\N	1	3	15	Absaugung wird installiert. Treffen mit Frau für Wohnung 15:00	0
+2015-06-30 17:00:00+02	\N	81	\N	\N	\N	2015-06-30 16:00:00+02	\N	1	3	15	treffen mit Geländer Terrasse	0
+2015-07-08 10:00:00+02	\N	86	\N	\N	\N	2015-07-08 09:00:00+02	\N	1	3	15	Terrassenabdichtung Stürmer schadhaftes nach repariert	0
+2015-07-10 08:00:00+02	\N	90	\N	\N	\N	2015-07-10 07:00:00+02	\N	1	3	15	treffen mit Weber wegen der Wohnung Seegers	0
+2015-07-16 15:00:00+02	\N	91	\N	\N	\N	2015-07-16 12:00:00+02	\N	1	3	15	Mieter sowie die Bilder von Rück abgeholt	0
+2015-07-20 18:00:00+02	\N	93	\N	\N	\N	2015-07-20 15:00:00+02	\N	1	3	15	Elektriker Wohnung Seegers fertig machen für Leute vom Gerüst	0
+2015-01-09 18:00:00+01	\N	89	\N	\N	\N	2015-07-09 18:00:00+02	\N	2	1	15	\N	0
+2015-08-02 10:00:00+02	\N	98	\N	\N	\N	2015-08-02 09:00:00+02	\N	1	2	15	Reinigung Wohnung Seegers nach Ende der Fassadenarbeiten	0
+2017-03-18 00:00:00+01	\N	370	\N	\N	\N	2017-03-18 00:00:00+01	\N	1	1	49	Praxis neuer Telefonanschluss Telekom schnelleres Internet einrichten	3
+2017-03-20 00:00:00+01	\N	371	\N	\N	\N	2017-03-20 00:00:00+01	\N	1	1	49	Telekomdesaster Anschluss geht nicht. 7 Stunden Fehlersuche in der Praxis	3
+2017-03-21 00:00:00+01	\N	372	\N	\N	\N	2017-03-21 00:00:00+01	\N	1	1	49	Besucht Sicherheitsfirma für Alarmanlage aus Düsseldorf 	3
+2017-03-22 00:00:00+01	\N	373	\N	\N	\N	2017-03-22 00:00:00+01	\N	1	1	49	Test El Grodi Funk Alarmanlage	3
+2017-03-24 00:00:00+01	\N	374	\N	\N	\N	2017-03-24 00:00:00+01	\N	1	1	220	IDS Köln	3
+2017-05-26 00:00:00+02	\N	395	\N	\N	\N	2017-05-26 00:00:00+02	\N	1	1	49	Neue Version Procedia plus Problem beim Röntgen Bild geht verloren	3
+2017-03-27 00:00:00+02	\N	375	\N	\N	\N	2017-03-27 00:00:00+02	\N	1	1	49	Terminkalender einrichten	3
+2017-03-29 00:00:00+02	\N	376	\N	\N	\N	2017-03-29 00:00:00+02	\N	1	1	49	Computer Zimmer -4- für Parodontose einrichten	3
+2017-04-03 00:00:00+02	\N	377	\N	\N	\N	2017-04-03 00:00:00+02	\N	1	1	49	Mieter Treder taucht nicht auf neuen Mieter suchen	2
+2017-04-06 00:00:00+02	\N	378	\N	\N	\N	2017-04-06 00:00:00+02	\N	1	1	49	installation Alarmanlage - teil2-	3
+2017-04-07 00:00:00+02	\N	379	\N	\N	\N	2017-04-07 00:00:00+02	\N	1	1	49	installation Alarmanlage - teil3-	3
+2017-04-04 00:00:00+02	\N	380	\N	\N	\N	2017-04-04 00:00:00+02	\N	1	1	49	Installation Alarmanlage Teil1	3
+2017-04-20 00:00:00+02	\N	381	\N	\N	\N	2017-04-20 00:00:00+02	\N	1	1	49	Drucker austauschen Defekt HP	3
+2017-04-21 00:00:00+02	\N	382	\N	\N	\N	2017-04-21 00:00:00+02	\N	1	1	49	Procedia Hannover Software update? Invest. Entscheidung 30k oder Wechsel auf Charly	3
+2017-04-24 00:00:00+02	\N	383	\N	\N	\N	2017-04-24 00:00:00+02	\N	1	1	49	Alarmanlage gibt Fehlalarm 	3
+2017-04-27 00:00:00+02	\N	385	\N	\N	\N	2017-04-27 00:00:00+02	\N	1	1	49	Besichtigungstermin Wohnung EG 212 Teil-2-	2
+2017-04-28 00:00:00+02	\N	386	\N	\N	\N	2017-04-28 00:00:00+02	\N	1	1	49	Installation Procedia Version 55e Mausprobelme	3
+2017-05-02 00:00:00+02	\N	387	\N	\N	\N	2017-05-02 00:00:00+02	\N	1	1	49	Gergoski Dusche weisst Risse auf	2
+2017-05-03 00:00:00+02	\N	388	\N	\N	\N	2017-05-03 00:00:00+02	\N	1	1	49	Praxis Absturz Rechner "Zander"	3
+2017-05-04 00:00:00+02	\N	389	\N	\N	\N	2017-05-04 00:00:00+02	\N	1	1	49	Besichtigungstermin Wohnung Fliethmann sowie Haustüren in 212	2
+2017-05-09 00:00:00+02	\N	390	\N	\N	\N	2017-05-09 00:00:00+02	\N	1	1	49	Defekte Heizung Gegorski (Wasserdruck) repariert	2
+2017-05-10 00:00:00+02	\N	391	\N	\N	\N	2017-05-10 00:00:00+02	\N	1	1	49	Neues Telefon Rezeption	3
+2017-05-12 00:00:00+02	\N	392	\N	\N	\N	2017-05-12 00:00:00+02	\N	1	1	49	Heizung Bezirksschornsteinfeger abruft korrigieren.	2
+2017-05-18 00:00:00+02	\N	393	\N	\N	\N	2017-05-18 00:00:00+02	\N	1	1	49	Stuhl absaugen geht nicht Zimmer -4-	3
+2017-05-25 00:00:00+02	\N	394	\N	\N	\N	2017-05-25 00:00:00+02	\N	1	1	49	Stuhl absaugen geht nicht Zimmer -4- Auswechseln der Membran	3
+2017-05-30 00:00:00+02	\N	396	\N	\N	\N	2017-05-30 00:00:00+02	\N	1	1	49	neue Maus am Arbeitsplatzrechner installieren	3
+2017-05-31 00:00:00+02	\N	397	\N	\N	\N	2017-06-06 00:00:00+02	\N	1	1	49	Zimmer -1- Turbine geht nicht	3
+2017-06-01 00:00:00+02	\N	398	\N	\N	\N	2017-06-07 00:00:00+02	\N	1	1	49	Schulung Procedia neuer Terminkalender	3
+2017-06-02 00:00:00+02	\N	399	\N	\N	\N	2017-06-08 00:00:00+02	\N	1	1	49	Mieter Kronen Rollo defekt (siehe e-mail)	2
+2017-06-03 00:00:00+02	\N	400	\N	\N	\N	2017-06-09 00:00:00+02	\N	1	1	120	Sterilisator defekt (Getinge) direkt nach Düsseldorf gebracht. Dort Austauschgerät geholt (siehe Rechnung)	3
+2017-06-12 00:00:00+02	\N	401	\N	\N	\N	2017-06-12 00:00:00+02	\N	1	1	49	Wohnungsbesichtigung Cholera 11:00	2
+2017-06-13 00:00:00+02	\N	402	\N	\N	\N	2017-06-13 00:00:00+02	\N	1	1	49	Wohnungsbesichtigung Cholera 11:00 Teil-2-	2
+2018-04-13 00:00:00+02	\N	505	\N	\N	\N	2018-04-13 00:00:00+02	\N	2	1	45	noch immer Zimmer und 2 als folge des Kompressordefekts ohne Funktion	3
+2018-04-14 00:00:00+02	\N	506	\N	\N	\N	2018-04-14 00:00:00+02	\N	2	1	210	Mundart Fortbildung Bochum	3
+2018-06-27 00:00:00+02	\N	540	\N	\N	\N	2018-06-27 00:00:00+02	\N	2	1	45	Firma Belfor Trocknunggeräte für Wasserschaden im Keller installieren (Stutzwasserregen...)	3
+2018-07-03 00:00:00+02	\N	541	\N	\N	\N	2018-07-03 00:00:00+02	\N	2	1	45	Besichtigungstermin Wohnung 212 2OG Links	2
+2018-07-09 00:00:00+02	\N	542	\N	\N	\N	2018-07-09 00:00:00+02	\N	2	1	45	Besichtigungstermin Wohnung 212 2OG Links	2
+2018-07-12 00:00:00+02	\N	543	\N	\N	\N	2018-07-12 00:00:00+02	\N	2	1	45	Besichtigungstermin Wohnung 212 2OG Links	2
+2018-07-13 00:00:00+02	\N	544	\N	\N	\N	2018-07-13 00:00:00+02	\N	2	1	45	Email Adresse für Mitarbeiter Fiedler eintragen	3
+2018-07-16 00:00:00+02	\N	545	\N	\N	\N	2018-07-16 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 2og links	2
+2018-07-17 00:00:00+02	\N	546	\N	\N	\N	2018-07-17 00:00:00+02	\N	2	1	45	laserdrucker praxis defekt rezeptdruck unmöglich	3
+2018-07-19 00:00:00+02	\N	548	\N	\N	\N	2018-07-19 00:00:00+02	\N	2	1	45	wohnungsbesichtigung 212 2og links	2
+2018-07-18 00:00:00+02	\N	547	\N	\N	\N	2018-07-18 00:00:00+02	\N	2	1	45	videodreh praxis	3
+2018-07-28 00:00:00+02	\N	549	\N	\N	\N	2018-07-28 00:00:00+02	\N	2	1	45	Wohnungsübergabe  212 2og links	2
+2018-07-29 00:00:00+02	\N	550	\N	\N	\N	2018-07-29 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung  212 2og links	2
+2018-07-30 00:00:00+02	\N	551	\N	\N	\N	2018-07-30 00:00:00+02	\N	2	1	45	NAS Server defekt (freeze)	3
+2018-08-01 00:00:00+02	\N	552	\N	\N	\N	2018-08-01 00:00:00+02	\N	2	1	45	Update Software Procedia neue Version	3
+2018-08-04 00:00:00+02	\N	555	\N	\N	\N	2018-08-04 00:00:00+02	\N	2	1	45	Küche einbauen 212 2 og links	2
+2018-08-05 00:00:00+02	\N	556	\N	\N	\N	2018-08-05 00:00:00+02	\N	2	1	45	Küche einbauen 212 2 og links	2
+2018-08-06 00:00:00+02	\N	557	\N	\N	\N	2018-08-06 00:00:00+02	\N	2	1	45	Toilette verstopft Rohreinigung bestellt.  212 2 og links	2
+2015-11-03 00:00:00+01	\N	207	\N	\N	\N	2015-11-03 00:00:00+01	\N	6	1	47	Fahrt zur KZV Sitzung in Düsseldorf	0
+2015-09-20 00:00:00+02	\N	179	\N	\N	\N	2015-09-20 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	0
+2017-06-20 00:00:00+02	\N	403	\N	\N	\N	2017-06-20 00:00:00+02	\N	1	1	49	Wasserschaden 210 Dusche 2 OG links Trocken gebracht	2
+2017-06-21 00:00:00+02	\N	404	\N	\N	\N	2017-06-21 00:00:00+02	\N	1	1	49	Kontrolle Trockner	2
+2017-06-22 00:00:00+02	\N	405	\N	\N	\N	2017-06-22 00:00:00+02	\N	1	1	49	Wohnungsbesichtigung Cholera 19:00 Teil-3-	2
+2017-06-16 00:00:00+02	\N	406	\N	\N	\N	2017-06-16 00:00:00+02	\N	1	1	49	Serie Einwand installieren	3
+2017-06-28 00:00:00+02	\N	407	\N	\N	\N	2017-06-28 00:00:00+02	\N	1	1	49	Reparatur Dursche 210 2OG links	2
+2017-06-29 00:00:00+02	\N	408	\N	\N	\N	2017-06-29 00:00:00+02	\N	1	1	49	Datensicherung Praxis Festplatten voll Fehler	3
+2016-01-02 00:00:00+01	\N	238	\N	\N	\N	2016-01-02 00:00:00+01	\N	1	2	15	Vorbereitung Begehung	3
+2015-12-18 00:00:00+01	\N	236	\N	\N	\N	2015-12-18 00:00:00+01	\N	1	3	15	Stuhl zimmer 1 reparieren 	2
+2016-01-06 00:00:00+01	\N	240	\N	\N	\N	2016-01-06 00:00:00+01	\N	1	3	15	Wohnungsbesichtigung Polizistin Jansen und Mehrere	2
+2017-06-30 00:00:00+02	\N	409	\N	\N	\N	2017-06-30 00:00:00+02	\N	1	1	49	Videoaufnahme funktioniert nicht	3
+2016-01-06 00:00:00+01	\N	241	\N	\N	\N	2016-01-06 00:00:00+01	\N	1	2	15	Vermietung	2
+2017-07-05 00:00:00+02	\N	410	\N	\N	\N	2017-07-05 00:00:00+02	\N	1	1	49	Drucker Probleme Sicherung fliegt raus	3
+2016-01-10 00:00:00+01	\N	242	\N	\N	\N	2016-01-10 00:00:00+01	\N	1	3	15	Wohnungsbesichtigung selbständige	2
+2017-07-06 00:00:00+02	\N	411	\N	\N	\N	2017-07-06 00:00:00+02	\N	1	1	49	Besprechung Lnafermann Elektriker kommt dann zur installation nächsten Mittwoch	3
+2017-07-07 00:00:00+02	\N	412	\N	\N	\N	2017-07-07 00:00:00+02	\N	1	1	49	Besichtigung Choleva Wohnung	2
+2016-01-10 00:00:00+01	\N	243	\N	\N	\N	2016-01-10 00:00:00+01	\N	1	2	15	Vermietung	2
+2017-07-10 00:00:00+02	\N	413	\N	\N	\N	2017-07-10 00:00:00+02	\N	1	1	49	Besichtigung Choleva Wohnung mal wieder ...	2
+2016-01-13 00:00:00+01	\N	244	\N	\N	\N	2016-01-13 00:00:00+01	\N	1	3	15	\N	2
+2017-07-18 00:00:00+02	\N	414	\N	\N	\N	2017-07-18 00:00:00+02	\N	1	1	49	Stuhl Zi-1- keine Wasser für blaues Winkelstück 	3
+2016-01-13 00:00:00+01	\N	245	\N	\N	\N	2016-01-13 00:00:00+01	\N	2	1	15	\N	2
+2017-07-19 00:00:00+02	\N	415	\N	\N	\N	2017-07-19 00:00:00+02	\N	1	1	49	Lanfermann Überwachungskameras neu installieren	3
+2017-07-31 00:00:00+02	\N	416	\N	\N	\N	2017-07-31 00:00:00+02	\N	1	1	49	Abnahme Garage Kim 	2
+2017-08-01 00:00:00+02	\N	417	\N	\N	\N	2017-08-01 00:00:00+02	\N	1	1	49	übergäbe garage an van Asche 	2
+2016-02-01 00:00:00+01	\N	246	\N	\N	\N	2016-02-01 00:00:00+01	\N	1	3	15	Treffen mit Hr. Böckting Heizung sowie Interessent Wohnung Albrecht von Coca-Cola	2
+2016-02-01 00:00:00+01	\N	247	\N	\N	\N	2016-02-01 00:00:00+01	\N	2	1	15	\N	2
+2016-01-03 00:00:00+01	\N	239	\N	\N	\N	2016-01-03 00:00:00+01	\N	1	2	15	Vorbereitung Begehung	3
+2016-02-03 00:00:00+01	\N	248	\N	\N	\N	2016-02-03 00:00:00+01	\N	1	3	15	Treffen mit Mietinteressent Schichtarbeiter 13:00	2
+2016-02-08 00:00:00+01	\N	250	\N	\N	\N	2016-02-08 00:00:00+01	\N	1	3	15	Kündiungschreiben Marcel treffen in der Praxis 	2
+2016-02-08 00:00:00+01	\N	251	\N	\N	\N	2016-02-08 00:00:00+01	\N	2	1	15	\N	2
+2016-02-10 00:00:00+01	\N	252	\N	\N	\N	2016-02-10 00:00:00+01	\N	1	3	15	treffen bocking renoveruog gas	2
+2016-02-18 00:00:00+01	\N	254	\N	\N	\N	2016-02-18 00:00:00+01	\N	1	3	15	treffen bockig Gasleitung für Ahlbrecht Streckenführung.	2
+2016-02-18 00:00:00+01	\N	255	\N	\N	\N	2016-02-18 00:00:00+01	\N	2	1	15	\N	2
+2016-02-22 00:00:00+01	\N	256	\N	\N	\N	2016-02-22 00:00:00+01	\N	1	3	15	Treffen Frau Krause Vermietung Terrassenwohnung sowie bockting Gas	2
+2016-02-22 00:00:00+01	\N	257	\N	\N	\N	2016-02-22 00:00:00+01	\N	2	1	15	\N	2
+2016-02-29 00:00:00+01	\N	258	\N	\N	\N	2016-02-29 00:00:00+01	\N	1	2	15	Mietinteressent für Wohnung 2OG links ansehen	2
+2016-03-02 00:00:00+01	\N	260	\N	\N	\N	2016-03-02 00:00:00+01	\N	1	2	15	Mietinteressent 	2
+2016-03-02 00:00:00+01	\N	261	\N	\N	\N	2016-03-02 00:00:00+01	\N	2	1	15	\N	2
+2016-03-07 00:00:00+01	\N	263	\N	\N	\N	2016-03-07 00:00:00+01	\N	1	2	15	Mietinteressent 	2
+2016-03-07 00:00:00+01	\N	262	\N	\N	\N	2016-03-07 00:00:00+01	\N	1	2	15	 Vermietung celik Wohnung 	2
+2016-03-09 00:00:00+01	\N	264	\N	\N	\N	2016-03-09 00:00:00+01	\N	1	2	15	Interessent Rosenbleck Wohnung	2
+2016-03-09 00:00:00+01	\N	265	\N	\N	\N	2016-03-09 00:00:00+01	\N	1	2	15	rosenbelck Wohnung	2
+2016-03-22 00:00:00+01	\N	266	\N	\N	\N	2016-03-22 00:00:00+01	\N	1	2	15	Kompressor kaputt	3
+2016-02-02 04:00:00+01	\N	249	\N	\N	\N	2016-02-02 00:00:00+01	\N	2	1	15	\N	3
+2016-02-29 00:00:00+01	\N	259	\N	\N	\N	2016-02-29 00:00:00+01	\N	2	1	15	\N	3
+2016-03-11 08:00:00+01	\N	267	\N	\N	\N	2016-03-11 00:00:00+01	\N	1	2	15	Interessent Rosenbleck Wohnung	3
+2016-03-23 04:00:00+01	\N	268	\N	\N	\N	2016-03-23 00:00:00+01	\N	1	2	15	Kompressor kaputt	3
+2017-08-02 00:00:00+02	\N	418	\N	\N	\N	2017-08-02 00:00:00+02	\N	1	1	49	Treffen mit Fr. Selders Apobank	3
+2016-03-24 00:00:00+01	\N	269	\N	\N	\N	2016-03-23 00:00:00+01	\N	1	2	15	zrücük	2
+2017-08-03 00:00:00+02	\N	419	\N	\N	\N	2017-08-03 00:00:00+02	\N	1	1	49	Installation Fernsehen Wartezimmer teil-1-	3
+2017-08-19 00:00:00+02	\N	420	\N	\N	\N	2017-08-19 00:00:00+02	\N	1	1	49	Montage Fernseher in Wartezimmer	3
+2017-08-20 00:00:00+02	\N	421	\N	\N	\N	2017-08-20 00:00:00+02	\N	1	1	49	Wartung Musik in Wartezimmer	3
+2018-04-15 00:00:00+02	\N	507	\N	\N	\N	2018-04-15 00:00:00+02	\N	2	1	45	Stuhl -2- Wasser aus den Turbinen Fehler!	3
+2018-04-18 00:00:00+02	\N	508	\N	\N	\N	2018-04-18 00:00:00+02	\N	2	1	45	Stuhl -3- Scaler defekt	3
+2018-04-19 00:00:00+02	\N	509	\N	\N	\N	2018-04-19 00:00:00+02	\N	2	1	45	Vorbereitung Gematik Umstellung	3
+2018-04-20 00:00:00+02	\N	510	\N	\N	\N	2018-04-20 00:00:00+02	\N	2	1	45	Hausmeister Besprechung Gartenpflege	2
+2018-04-23 00:00:00+02	\N	511	\N	\N	\N	2018-04-23 00:00:00+02	\N	2	1	45	Stuhl defekt Zi1	3
+2018-04-24 00:00:00+02	\N	512	\N	\N	\N	2018-04-24 00:00:00+02	\N	2	1	45	Stuhl defekt Zi3 Spritze	3
+2018-04-25 00:00:00+02	\N	513	\N	\N	\N	2018-04-25 00:00:00+02	\N	2	1	45	Techniker von Dürr Einbau der Plantinen sowie Wiederinbetriebnahme Kompressor	3
+2018-04-26 00:00:00+02	\N	514	\N	\N	\N	2018-04-26 00:00:00+02	\N	2	1	45	Austascueh defekte Relais Zi-2- Turbine	3
+2018-04-30 00:00:00+02	\N	515	\N	\N	\N	2018-04-30 00:00:00+02	\N	2	1	45	Praxismanagerin Einführung 	3
+2018-05-01 00:00:00+02	\N	516	\N	\N	\N	2018-05-01 00:00:00+02	\N	2	1	45	Regenrinne Garage -1- defekt	2
+2018-05-05 00:00:00+02	\N	517	\N	\N	\N	2018-05-05 00:00:00+02	\N	2	1	45	Server für die Umstellung auf Gematik vorbereiten 	3
+2018-05-06 00:00:00+02	\N	518	\N	\N	\N	2018-05-06 00:00:00+02	\N	2	1	45	Treppenhaus 212 Decke 2 OG und 1 OG hat sich gelöst	2
+2018-05-09 00:00:00+02	\N	519	\N	\N	\N	2018-05-09 00:00:00+02	\N	2	1	45	Update Procedia auf neue Version -6-	3
+2018-05-08 00:00:00+02	\N	520	\N	\N	\N	2018-05-08 00:00:00+02	\N	2	1	45	Entsorgung Schutt vom Treppenhaus. Decke hat sich gelöst.	2
+2018-05-22 00:00:00+02	\N	527	\N	\N	\N	2018-05-22 00:00:00+02	\N	2	1	45	Wohnungsbesichtung 210 2 OGlinks	2
+2015-03-27 09:00:00+01	\N	33	\N	\N	\N	2015-03-27 08:00:00+01	\N	1	3	15	\N	0
+2018-05-11 00:00:00+02	\N	522	\N	\N	\N	2018-05-11 00:00:00+02	\N	2	1	120	Vermietung Gergorski Besichtigung	2
+2018-05-10 00:00:00+02	\N	521	\N	\N	\N	2018-05-14 00:00:00+02	\N	2	1	45	Sitzung Zahnärztekammer Düsseldorf Auffälligkeit 2014	3
+2016-05-27 00:00:00+02	\N	297	\N	\N	\N	2016-05-27 00:00:00+02	\N	1	3	15	Rückgabe Mietgeräte (Brenner für Bunkerdach)	2
+2018-05-11 00:00:00+02	\N	523	\N	\N	\N	2018-05-15 00:00:00+02	\N	2	1	45	Wohnungsbesichtigun Sudol 3-zimmer	2
+2018-05-12 00:00:00+02	\N	524	\N	\N	\N	2018-05-16 00:00:00+02	\N	2	1	45	Wohnungsbesichtigun Sudol 3-zimmer	2
+2018-05-13 00:00:00+02	\N	525	\N	\N	\N	2018-05-17 00:00:00+02	\N	2	1	45	Dürr Wasserschaden durch Kompressor Besprechung	3
+2018-05-14 00:00:00+02	\N	526	\N	\N	\N	2018-05-18 00:00:00+02	\N	2	1	45	Praxis Computer -2- Speichererweiterung einbauen	3
+2018-05-23 00:00:00+02	\N	528	\N	\N	\N	2018-05-23 00:00:00+02	\N	2	1	45	Wohnungsbesichtung 212 2 OGlinks	2
+2015-03-27 13:00:00+01	\N	34	\N	\N	\N	2015-03-27 12:00:00+01	\N	2	1	15	\N	0
+2015-03-28 10:00:00+01	\N	35	\N	\N	\N	2015-03-28 09:00:00+01	\N	1	2	15	Küche einbauen 	0
+2015-04-16 09:00:00+02	\N	36	\N	\N	\N	2015-04-16 08:00:00+02	\N	1	3	15	material geholt	0
+2015-04-20 09:00:00+02	\N	40	\N	\N	\N	2015-04-20 08:00:00+02	\N	1	3	15	\N	1
+2018-05-24 00:00:00+02	\N	529	\N	\N	\N	2018-05-24 00:00:00+02	\N	2	1	45	Wohnungsbesichtung 212 1 OGlinks für Julia 	2
+2015-04-18 09:00:00+02	\N	42	\N	\N	\N	2015-04-18 08:00:00+02	\N	2	1	15	\N	1
+2015-04-20 19:00:00+02	\N	43	\N	\N	\N	2015-04-20 18:00:00+02	\N	1	3	15	Treffen mit RONDO für die Beklebung der Fenster	0
+2018-05-25 00:00:00+02	\N	530	\N	\N	\N	2018-05-25 00:00:00+02	\N	2	1	45	Unterzeichnung Mietvertrag 212 2 OG links	2
+2015-04-29 13:00:00+02	\N	47	\N	\N	\N	2015-04-29 12:00:00+02	\N	1	3	15	Porbleme mit dem Mac mini keine Verbindung	0
+2018-06-17 00:00:00+02	\N	531	\N	\N	\N	2018-06-17 00:00:00+02	\N	2	1	45	Praxis Stuhl drei Wasser läuft nicht ab.	3
+2015-05-01 11:00:00+02	\N	49	\N	\N	\N	2015-05-01 10:00:00+02	\N	1	3	15	Fliesenschneidemaschine sowie Treffen mit Rondo wegen Fensterbeklebung	0
+2015-05-06 13:00:00+02	\N	50	\N	\N	\N	2015-05-06 12:00:00+02	\N	1	3	15	Schreiner Einbau neue Möbel	0
+2015-05-06 12:00:00+02	\N	51	\N	\N	\N	2015-05-06 11:00:00+02	\N	2	1	15	\N	0
+2018-06-18 00:00:00+02	\N	532	\N	\N	\N	2018-06-18 00:00:00+02	\N	2	1	45	Installation Apo Update mit neuer Direktory Struktur	3
+2015-05-15 08:00:00+02	\N	55	\N	\N	\N	2015-05-15 07:00:00+02	\N	2	1	15	\N	0
+2018-06-19 00:00:00+02	\N	533	\N	\N	\N	2018-06-19 00:00:00+02	\N	2	1	45	Stuhl -2- Abssaugung defekt 	3
+2015-05-21 18:00:00+02	\N	59	\N	\N	\N	2015-05-21 17:00:00+02	\N	2	1	15	\N	0
+2018-06-21 00:00:00+02	\N	534	\N	\N	\N	2018-06-21 00:00:00+02	\N	2	1	45	Wasserschaden mit Hausmeister besprechen	2
+2015-05-22 22:00:00+02	\N	62	\N	\N	\N	2015-05-22 21:00:00+02	\N	1	3	15	Schreiner	0
+2016-03-24 00:00:00+01	\N	272	\N	\N	\N	2016-03-24 00:00:00+01	\N	1	2	15	Zurück	2
+2016-03-24 00:00:00+01	\N	273	\N	\N	\N	2016-03-24 00:00:00+01	\N	1	2	15	wohnungsübergabe ahöpbrecht	2
+2016-04-01 00:00:00+02	\N	274	\N	\N	\N	2016-04-01 00:00:00+02	\N	1	2	15	praxiseinweihung	3
+2016-04-01 00:00:00+02	\N	275	\N	\N	\N	2016-04-01 00:00:00+02	\N	1	2	15	praxiseinweihung	3
+2016-03-30 00:00:00+02	\N	271	\N	\N	\N	2016-03-30 00:00:00+02	\N	1	2	15	Vorbereitung Vermietung Ahlrbehct 	2
+2016-03-30 00:00:00+02	\N	270	\N	\N	\N	2016-03-30 00:00:00+02	\N	1	2	15	Zurück	2
+2016-04-02 00:00:00+02	\N	276	\N	\N	\N	2016-04-02 00:00:00+02	\N	1	2	15	aufräumen nach Praxiseinweihung	3
+2015-05-27 09:00:00+02	\N	64	\N	\N	\N	2015-05-27 08:00:00+02	\N	1	3	15	OP Lampen befestigen mit dem Elektriker sowie RONDO mit Folien überprüfen	0
+2017-08-23 00:00:00+02	\N	422	\N	\N	\N	2017-08-23 00:00:00+02	\N	1	1	49	Besprechung Übergabe Choleva Wohnung	2
+2015-08-10 00:00:00+02	\N	109	\N	\N	\N	2015-08-10 00:00:00+02	\N	1	3	15	\N	0
+2017-08-26 00:00:00+02	\N	423	\N	\N	\N	2017-08-26 00:00:00+02	\N	1	1	49	Abbau Küche von Privat und Fahrt zu Wohnung Cholewas. Beginn Aufbau Küche	2
+2017-08-27 00:00:00+02	\N	424	\N	\N	\N	2017-08-27 00:00:00+02	\N	1	1	49	Weitere Arbeiten Einbau Küche Choleva 	2
+2015-08-13 00:00:00+02	\N	121	\N	\N	\N	2015-08-13 00:00:00+02	\N	1	3	15	einrichtung praxis	0
+2017-08-29 00:00:00+02	\N	425	\N	\N	\N	2017-08-29 00:00:00+02	\N	1	1	49	Wohnungsübergabe Choleva 	2
+2017-08-28 00:00:00+02	\N	426	\N	\N	\N	2017-08-28 00:00:00+02	\N	1	1	49	Wartezimmer Programm Fernsehen einrichten	3
+2017-08-30 00:00:00+02	\N	427	\N	\N	\N	2017-08-30 00:00:00+02	\N	1	1	49	Wohnungsübergabe an neue Mieter 212 1 OG Rechts  	2
+2017-09-05 00:00:00+02	\N	428	\N	\N	\N	2017-09-05 00:00:00+02	\N	1	1	49	Störung Therme Gegorski nach Reparatur an Gasleitung (Bockting)	2
+2017-09-06 00:00:00+02	\N	429	\N	\N	\N	2017-09-06 00:00:00+02	\N	1	1	49	Türschild für neuen Mieter angebracht	2
+2017-09-07 00:00:00+02	\N	430	\N	\N	\N	2017-09-07 00:00:00+02	\N	1	1	49	Patienteninformation im Wartezimmer funktioniert nicht	3
+2017-09-18 00:00:00+02	\N	26	\N	\N	\N	2017-09-18 00:00:00+02	\N	2	1	49	Material besorgen OSTRA und Mehrung und Steves	3
+2015-08-24 00:00:00+02	\N	102	\N	\N	\N	2015-08-24 00:00:00+02	\N	1	3	15	glastüren einbau	0
+2017-09-25 00:00:00+02	\N	431	\N	\N	\N	2017-09-25 00:00:00+02	\N	2	1	49	Wartezimmer Film einrichten	3
+2017-09-26 00:00:00+02	\N	432	\N	\N	\N	2017-09-26 00:00:00+02	\N	2	1	49	Streichen Zimmer -4- Wand nach Schimmelbefall hinter Bild	3
+2017-09-27 00:00:00+02	\N	433	\N	\N	\N	2017-09-27 00:00:00+02	\N	2	1	49	Dachblech auf Garage -1- durch Wind abgedeckt. Repariert	2
+2017-10-02 00:00:00+02	\N	434	\N	\N	\N	2017-10-02 00:00:00+02	\N	2	1	49	Wohnungsübergabe Zander	2
+2017-10-03 00:00:00+02	\N	435	\N	\N	\N	2017-10-03 00:00:00+02	\N	2	1	49	Netzwerkerweiterung teil-1-	3
+2017-10-04 00:00:00+02	\N	436	\N	\N	\N	2017-10-04 00:00:00+02	\N	2	1	49	Anwältin Sonnberger Gespräch Centro	3
+2017-10-05 00:00:00+02	\N	437	\N	\N	\N	2017-10-05 00:00:00+02	\N	2	1	49	Installation neue Lampe und Überwachungskamera 	3
+2017-10-06 00:00:00+02	\N	438	\N	\N	\N	2017-10-06 00:00:00+02	\N	2	1	49	Einbindung Kamera in WLAN Netzwerk der Praxis 	3
+2017-10-09 00:00:00+02	\N	439	\N	\N	\N	2017-10-09 00:00:00+02	\N	2	1	49	Backup der Software	3
+2017-10-10 00:00:00+02	\N	440	\N	\N	\N	2017-10-10 00:00:00+02	\N	2	1	49	Neue Serverversion	3
+2017-10-11 00:00:00+02	\N	441	\N	\N	\N	2017-10-11 00:00:00+02	\N	2	1	49	Lichtschächte für den Waschraum vorne erneuert.	3
+2015-08-29 00:00:00+02	\N	147	\N	\N	\N	2015-08-31 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	0
+2017-10-12 00:00:00+02	\N	442	\N	\N	\N	2017-10-12 00:00:00+02	\N	2	1	49	Telefon und Internet ausgefallen. Ursache war aber die Telekom "Grosstörung"	3
+2017-10-19 00:00:00+02	\N	443	\N	\N	\N	2017-10-19 00:00:00+02	\N	2	1	49	iPad für Praxis	3
+2017-10-20 00:00:00+02	\N	444	\N	\N	\N	2017-10-20 00:00:00+02	\N	2	1	49	Überwachungskamera Key installieren 	3
+2017-10-21 00:00:00+02	\N	445	\N	\N	\N	2017-10-21 00:00:00+02	\N	2	1	49	Schreibprogramm für Procedia installieren	3
+2015-09-16 00:00:00+02	\N	171	\N	\N	\N	2015-09-16 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	0
+2017-10-23 00:00:00+02	\N	446	\N	\N	\N	2017-10-23 00:00:00+02	\N	2	1	49	Absturz rechnet Rezeption 	3
+2017-10-24 00:00:00+02	\N	447	\N	\N	\N	2017-10-24 00:00:00+02	\N	2	1	49	Neuvermietung Zander Besichtigungstermin	2
+2017-10-26 00:00:00+02	\N	448	\N	\N	\N	2017-10-26 00:00:00+02	\N	2	1	49	Briefmodul installieren	3
+2017-10-27 00:00:00+02	\N	449	\N	\N	\N	2017-10-27 00:00:00+02	\N	2	1	49	Neuer Assistenzzahnarzt	3
+2015-10-12 00:00:00+02	\N	193	\N	\N	\N	2015-10-12 00:00:00+02	\N	1	3	15	Parkplatzbau	0
+2015-03-04 18:00:00+01	\N	17	\N	\N	\N	2015-03-04 16:00:00+01	\N	2	1	63	Diekmann Statiker 	3
+2017-10-30 00:00:00+01	\N	450	\N	\N	\N	2017-10-30 00:00:00+01	\N	2	1	49	Ceres System neu installieren	3
+2017-10-31 00:00:00+01	\N	451	\N	\N	\N	2017-10-31 00:00:00+01	\N	2	1	49	Rezeptionscmputer verliert Verbindung ausgetauscht...	3
+2015-10-16 00:00:00+02	\N	203	\N	\N	\N	2015-10-16 00:00:00+02	\N	1	3	15	Material in die Praxis bringen, Fliesen von Hornbach 30m2	0
+2015-11-20 00:00:00+01	\N	215	\N	\N	\N	2015-11-20 00:00:00+01	\N	1	3	15	Wohnungsbesichtigung  e.mustafic@gebrudermustafic.com	0
+2015-11-03 00:00:00+01	\N	205	\N	\N	\N	2015-11-03 00:00:00+01	\N	1	3	15	KZV Sitzung in Düsseldorf	0
+2017-11-04 00:00:00+01	\N	452	\N	\N	\N	2017-11-04 00:00:00+01	\N	2	1	49	Ceres wasserdurchlauf defekt	3
+2017-11-05 00:00:00+01	\N	453	\N	\N	\N	2017-11-05 00:00:00+01	\N	2	1	49	Besichtigung Wohnung Zander	2
+2017-11-24 00:00:00+01	\N	454	\N	\N	\N	2017-11-24 00:00:00+01	\N	2	1	49	Reparatur Lampe Zimmer -2- und Zi -3-	3
+2015-11-06 00:00:00+01	\N	213	\N	\N	\N	2015-11-06 00:00:00+01	\N	1	3	15	Problem Röntgen Bilder werden nicht an Procedia weitergegeben.	0
+2017-11-25 00:00:00+01	\N	455	\N	\N	\N	2017-11-25 00:00:00+01	\N	2	1	49	Duisburger salon	3
+2017-11-26 00:00:00+01	\N	456	\N	\N	\N	2017-11-26 00:00:00+01	\N	2	1	49	Update Server installieren	3
+2018-06-22 00:00:00+02	\N	535	\N	\N	\N	2018-06-22 00:00:00+02	\N	2	1	45	Wasserschaden Keller mit Hausmeister besprechen	2
+2018-06-25 00:00:00+02	\N	536	\N	\N	\N	2018-06-25 00:00:00+02	\N	2	1	45	NAS mit neuen Festplatten ausstatten.	3
+2018-06-26 00:00:00+02	\N	537	\N	\N	\N	2018-06-26 00:00:00+02	\N	2	1	45	Wasser im Heizöltank	2
+2018-06-28 00:00:00+02	\N	538	\N	\N	\N	2018-06-28 00:00:00+02	\N	2	1	45	Übergabe Wohnung Gergorski Auszug aus Wohnung	2
+2015-12-10 00:00:00+01	\N	230	\N	\N	\N	2015-12-10 00:00:00+01	\N	1	3	15	Probleme mit Serversoftware 	3
+2018-06-29 00:00:00+02	\N	539	\N	\N	\N	2018-06-29 00:00:00+02	\N	2	1	45	Computerschrank NAS Festplatten aus 8TB erhöhen	3
+2015-12-16 00:00:00+01	\N	232	\N	\N	\N	2015-12-16 00:00:00+01	\N	1	3	15	Stuhl reparieren RAID installieren auf der Basis von SSD.s	3
+2015-12-17 00:00:00+01	\N	234	\N	\N	\N	2015-12-17 00:00:00+01	\N	1	3	15	Mieter wohnung zeigen	2
+2015-12-17 00:00:00+01	\N	235	\N	\N	\N	2015-12-17 00:00:00+01	\N	2	1	15	\N	2
+2015-12-18 00:00:00+01	\N	237	\N	\N	\N	2015-12-18 00:00:00+01	\N	2	1	15	\N	3
+2016-06-01 00:00:00+02	\N	298	\N	\N	\N	2016-06-01 00:00:00+02	\N	1	3	15	Fehler bei Software keine Pressluft an den Stühlen	3
+2016-04-04 00:00:00+02	\N	279	\N	\N	\N	2016-04-04 00:00:00+02	\N	1	2	15	installation diskastation	3
+2016-04-04 00:00:00+02	\N	280	\N	\N	\N	2016-04-04 00:00:00+02	\N	1	2	15	installation diskastation zurück	2
+2016-06-02 00:00:00+02	\N	299	\N	\N	\N	2016-06-02 00:00:00+02	\N	1	3	15	Stühle repariert Zimmer-4- Wasser	3
+2016-04-05 00:00:00+02	\N	281	\N	\N	\N	2016-04-05 00:00:00+02	\N	1	2	30	briefkasten repaieren 210	2
+2016-04-06 00:00:00+02	\N	278	\N	\N	\N	2016-04-15 00:00:00+02	\N	1	2	30	Datensicherung	2
+2016-04-07 00:00:00+02	\N	283	\N	\N	\N	2016-04-16 00:00:00+02	\N	1	2	30	Rasen aussäen	2
+2016-04-13 00:00:00+02	\N	284	\N	\N	\N	2016-04-13 00:00:00+02	\N	1	3	15	treffen wegen webweite mit neuer Firma Plückemabuaverlag	3
+2016-04-15 00:00:00+02	\N	285	\N	\N	\N	2016-04-15 00:00:00+02	\N	1	3	15	Computerinstallation NAS	3
+2016-04-16 00:00:00+02	\N	286	\N	\N	\N	2016-04-16 00:00:00+02	\N	1	3	15	Röntgensoftware Lösche schloss telefonkonferenz	3
+2016-04-20 00:00:00+02	\N	287	\N	\N	\N	2016-04-20 00:00:00+02	\N	1	3	15	Treffen Lösch-Schloms in der Praxis Thema Probleme mit dem Röntgen	3
+2016-04-23 00:00:00+02	\N	288	\N	\N	\N	2016-04-23 00:00:00+02	\N	1	3	15	Aufräumen Keller sowie die Garage für neuen Mieter	2
+2016-04-27 00:00:00+02	\N	289	\N	\N	\N	2016-04-27 00:00:00+02	\N	1	3	15	Reinigung alte praxisräume	3
+2016-04-28 00:00:00+02	\N	290	\N	\N	\N	2016-04-28 00:00:00+02	\N	1	3	15	Reparatur Regenrohr Praxis wird nass	2
+2016-04-30 00:00:00+02	\N	291	\N	\N	\N	2016-04-30 00:00:00+02	\N	1	3	15	Wohnungsübergabe Petrawitz	2
+2016-05-03 00:00:00+02	\N	292	\N	\N	\N	2016-05-03 00:00:00+02	\N	1	3	15	Treffen Sonnberger Wasserschaden	3
+2016-05-17 00:00:00+02	\N	293	\N	\N	\N	2016-05-17 00:00:00+02	\N	1	3	15	Stühle reinigen Steril!	3
+2016-05-18 00:00:00+02	\N	294	\N	\N	\N	2016-05-18 00:00:00+02	\N	1	3	15	Fehler Röntgen keine Verbindung	3
+2016-05-19 00:00:00+02	\N	295	\N	\N	\N	2016-05-19 00:00:00+02	\N	1	3	15	Wasseranschlüsse fehlen in WohnungMiranda	2
+2016-05-25 00:00:00+02	\N	296	\N	\N	\N	2016-05-25 00:00:00+02	\N	1	3	15	praxis Installation SSD und mehr Speicher für Rezeption und Zimmer -2-	3
+2015-02-12 11:00:00+01	\N	1	\N	\N	\N	2015-02-12 10:00:00+01	\N	1	2	83	Bohrhammer abholen und zurückbringen	3
+2015-02-11 15:00:00+01	\N	2	\N	\N	\N	2015-02-11 15:00:00+01	\N	1	3	83	Bohrhammer bringen (Stewes)	3
+2015-02-12 09:00:00+01	\N	3	\N	\N	\N	2015-02-09 15:00:00+01	\N	1	3	89	Treffen aussuchen Platteangebot (Steri & Rezeption)	3
+2015-01-16 15:00:00+01	\N	4	\N	\N	\N	2015-02-16 15:00:00+01	\N	1	3	89	Treffen Kutner (Ergo) sowie Schornsteine	3
+2015-01-07 15:00:00+01	\N	5	\N	\N	\N	2015-02-07 15:00:00+01	\N	1	3	89	treffen Joanna Marketing Konzept 	3
+2015-02-16 09:00:00+01	\N	7	\N	\N	\N	2015-02-16 09:00:00+01	\N	1	2	67	Kontrolle Steriearbeiten	3
+2015-02-20 21:00:00+01	\N	8	\N	\N	\N	2015-02-20 21:00:00+01	\N	1	2	52	Farbeimer gebracht	3
+2015-02-20 21:00:00+01	\N	9	\N	\N	\N	2015-02-20 21:00:00+01	\N	1	2	52	Möbel Roller gebracht. 	3
+2015-02-21 14:00:00+01	\N	10	\N	\N	\N	2015-02-21 09:00:00+01	\N	4	2	204	Handelsbetriebslehre BWL 39 Gruppe -2-	3
+2015-02-27 14:00:00+01	\N	11	\N	\N	\N	2015-02-27 11:00:00+01	\N	1	3	75	Küche ausbauen und zur Praxis bringen. Küche über ebay gekauft.	3
+2015-02-26 12:00:00+01	\N	13	\N	\N	\N	2015-02-26 12:00:00+01	\N	1	3	75	Installation Strömungsbeschleuniger	3
+2015-02-28 11:00:00+01	\N	14	\N	\N	\N	2015-02-28 10:00:00+01	\N	1	2	32	Treffen El Grodi Lichtkonzept Praxis Rezeption	3
+2015-03-04 13:00:00+01	\N	16	\N	\N	\N	2015-03-04 12:00:00+01	\N	1	3	65	Baum Fällen	3
+2015-03-11 08:00:00+01	\N	18	\N	\N	\N	2015-03-11 07:00:00+01	\N	5	2	109	Messebesuch ids	3
+2015-03-12 13:00:00+01	\N	20	\N	\N	\N	2015-03-12 12:00:00+01	\N	2	1	32	fahrt zurück	3
+2015-03-11 18:00:00+01	\N	21	\N	\N	\N	2015-03-11 17:00:00+01	\N	1	5	93	Nach der Messe Kontrolle der Arbeiten	3
+2015-04-17 09:00:00+02	\N	38	\N	\N	\N	2015-04-17 08:00:00+02	\N	1	3	154	Abholen der Riemchen aus tönnisforst mit Anhänger	3
+2015-04-17 19:00:00+02	\N	39	\N	\N	\N	2015-04-17 18:00:00+02	\N	2	1	32	Abgeben des Anhängers 	3
+2015-02-14 08:00:00+01	\N	6	\N	\N	\N	2015-02-14 08:00:00+01	\N	1	2	15	Kontrolle Samstag für Waschkeller sowie Mieter Hartmann Eingangstür schliesst nicht	3
+2015-02-27 18:00:00+01	\N	12	\N	\N	\N	2015-02-27 16:00:00+01	\N	2	1	15	Küche abgebaut	3
+2015-02-28 19:00:00+01	\N	15	\N	\N	\N	2015-02-28 18:00:00+01	\N	2	1	15	Fahrt nach Hause	3
+2015-03-12 12:00:00+01	\N	19	\N	\N	\N	2015-03-12 11:00:00+01	\N	1	2	15	Metallstützen wegen Statik neu ausmessen und bestellen.	3
+2015-03-11 20:00:00+01	\N	22	\N	\N	\N	2015-03-11 19:00:00+01	\N	2	1	15	Fahrt von Praxis nach Hause	3
+2015-03-16 11:00:00+01	\N	23	\N	\N	\N	2015-03-16 10:00:00+01	\N	1	3	15	Statik	3
+2015-03-16 18:00:00+01	\N	24	\N	\N	\N	2015-03-16 17:00:00+01	\N	1	2	15	\N	3
+2015-03-19 18:00:00+01	\N	28	\N	\N	\N	2015-03-19 17:00:00+01	\N	2	1	15	Zurück nach Hause	3
+2015-03-20 19:00:00+01	\N	31	\N	\N	\N	2015-03-20 18:00:00+01	\N	2	1	15	\N	3
+2015-05-27 14:03:45+02	\N	65	\N	\N	\N	2015-05-27 13:03:45.724+02	\N	2	1	15	\N	3
+2015-06-24 23:00:00+02	\N	77	\N	\N	\N	2015-06-24 22:00:00+02	\N	2	1	31	\N	3
+2015-05-28 20:26:10+02	\N	67	\N	\N	\N	2015-05-28 19:26:10.527+02	\N	2	1	15	\N	3
+2015-05-29 14:57:58+02	\N	68	\N	\N	\N	2015-05-29 13:57:58.28+02	\N	1	3	15	\N	3
+2015-07-21 12:00:00+02	\N	95	\N	\N	\N	2015-07-21 11:00:00+02	\N	1	3	62	Gerüstbauer einweisen	3
+2015-06-02 16:47:42+02	\N	70	\N	\N	\N	2015-06-02 15:47:42.913+02	\N	2	1	15	\N	3
+2015-06-04 17:00:00+02	\N	72	\N	\N	\N	2015-06-04 16:00:00+02	\N	2	1	15	\N	3
+2015-06-16 22:56:26+02	\N	74	\N	\N	\N	2015-06-16 21:56:26.348+02	\N	2	1	15	\N	3
+2015-07-24 14:00:00+02	\N	97	\N	\N	\N	2015-07-24 13:00:00+02	\N	1	3	15	Praxisbegehung vorbereiten	3
+2015-06-18 18:00:00+02	\N	76	\N	\N	\N	2015-06-18 17:00:00+02	\N	2	1	15	\N	3
+2015-06-24 23:07:41+02	\N	78	\N	\N	\N	2015-06-24 22:07:41.723+02	\N	2	1	15	\N	3
+2015-07-06 19:42:09+02	\N	83	\N	\N	\N	2015-07-06 18:42:09.48+02	\N	1	3	15	\N	3
+2015-07-06 19:42:13+02	\N	84	\N	\N	\N	2015-07-06 18:42:13.873+02	\N	2	1	15	\N	3
+2015-07-08 17:00:00+02	\N	87	\N	\N	\N	2015-07-08 17:00:00+02	\N	2	1	15	\N	3
+2015-07-09 10:00:00+02	\N	88	\N	\N	\N	2015-07-09 16:00:00+02	\N	1	3	15	Treffen mit Hr. Weber (Mieter Wohnung) Seegers Besichtigungstermin	3
+2015-07-16 17:00:00+02	\N	92	\N	\N	\N	2015-07-16 14:00:00+02	\N	2	1	15	\N	3
+2015-07-20 20:00:00+02	\N	94	\N	\N	\N	2015-07-20 19:00:00+02	\N	2	\N	15	\N	3
+2015-07-21 18:00:00+02	\N	96	\N	\N	\N	2015-07-21 17:00:00+02	\N	2	1	15	\N	3
+2015-06-30 19:00:00+02	\N	82	\N	\N	\N	2015-06-30 19:00:00+02	\N	2	1	15	\N	3
+2015-08-02 19:00:00+02	\N	99	\N	\N	\N	2015-08-02 18:00:00+02	\N	2	1	15	\N	3
+2015-07-31 19:00:00+02	\N	101	\N	\N	\N	2015-07-31 09:00:00+02	\N	1	3	15	\N	3
+2015-08-03 00:00:00+02	\N	103	\N	\N	\N	2015-08-03 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-04 04:00:00+02	\N	105	\N	\N	\N	2015-08-04 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-04 04:00:00+02	\N	106	\N	\N	\N	2015-08-04 00:00:00+02	\N	1	2	15	\N	3
+2015-08-05 08:00:00+02	\N	107	\N	\N	\N	2015-08-05 00:00:00+02	\N	1	2	15	\N	3
+2015-08-05 08:00:00+02	\N	108	\N	\N	\N	2015-08-05 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-06 12:00:00+02	\N	110	\N	\N	\N	2015-08-06 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-06 12:00:00+02	\N	111	\N	\N	\N	2015-08-06 00:00:00+02	\N	1	2	15	\N	3
+2015-08-07 16:00:00+02	\N	112	\N	\N	\N	2015-08-07 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-07 16:00:00+02	\N	113	\N	\N	\N	2015-08-07 00:00:00+02	\N	1	2	15	\N	3
+2015-08-08 20:00:00+02	\N	114	\N	\N	\N	2015-08-08 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-08-08 20:00:00+02	\N	115	\N	\N	\N	2015-08-08 00:00:00+02	\N	2	1	15	Vorbereitung Umzug	3
+2015-11-03 00:00:00+01	\N	208	\N	\N	\N	2015-11-03 00:00:00+01	\N	2	6	57	Home nach der Sitzung 21:15!!!	3
+2015-09-17 00:00:00+02	\N	173	\N	\N	\N	2015-09-17 00:00:00+02	\N	1	3	15	Wohnungsbesichtigungen	3
+2015-09-18 04:00:00+02	\N	175	\N	\N	\N	2015-09-18 00:00:00+02	\N	1	3	15	Wohnungsbesichtigungen	3
+2015-09-18 08:00:00+02	\N	176	\N	\N	\N	2015-09-18 00:00:00+02	\N	2	1	15	\N	3
+2015-09-19 12:00:00+02	\N	178	\N	\N	\N	2015-09-19 00:00:00+02	\N	2	1	15	\N	3
+2015-09-19 00:00:00+02	\N	177	\N	\N	\N	2015-09-19 00:00:00+02	\N	1	3	15	Wohnungsbesichtigungen	3
+2015-09-20 00:00:00+02	\N	180	\N	\N	\N	2015-09-20 00:00:00+02	\N	2	1	15	\N	3
+2015-09-22 08:00:00+02	\N	183	\N	\N	\N	2015-09-22 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-09-22 08:00:00+02	\N	184	\N	\N	\N	2015-09-22 00:00:00+02	\N	2	1	15	\N	3
+2015-09-23 12:00:00+02	\N	185	\N	\N	\N	2015-09-23 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-04-16 09:00:00+02	\N	37	\N	\N	\N	2015-04-16 08:00:00+02	\N	2	1	15	home	3
+2015-04-20 09:00:00+02	\N	41	\N	\N	\N	2015-04-20 08:00:00+02	\N	2	1	15	\N	3
+2015-04-20 21:00:00+02	\N	44	\N	\N	\N	2015-04-20 20:00:00+02	\N	2	1	15	\N	3
+2015-04-22 12:06:42+02	\N	45	\N	\N	\N	2015-04-22 11:06:42+02	\N	1	3	15	\N	3
+2015-04-22 14:23:54+02	\N	46	\N	\N	\N	2015-04-22 13:23:54+02	\N	2	1	15	\N	3
+2015-04-29 20:00:00+02	\N	48	\N	\N	\N	2015-04-29 19:00:00+02	\N	2	1	15	\N	3
+2015-05-14 08:16:22+02	\N	52	\N	\N	\N	2015-05-14 07:16:22.669+02	\N	1	3	15	\N	3
+2015-05-14 08:16:33+02	\N	53	\N	\N	\N	2015-05-14 07:16:33.501+02	\N	2	1	15	\N	3
+2015-05-19 17:20:22+02	\N	56	\N	\N	\N	2015-05-19 16:20:22.43+02	\N	1	3	15	\N	3
+2015-05-15 08:00:00+02	\N	54	\N	\N	\N	2015-05-15 07:00:00+02	\N	1	3	15	\N	3
+2015-05-21 18:25:27+02	\N	60	\N	\N	\N	2015-05-21 17:25:27.271+02	\N	1	3	15	\N	3
+2015-05-20 18:00:00+02	\N	61	\N	\N	\N	2015-05-20 17:00:00+02	\N	2	1	15	Günter Glas innen	3
+2015-05-20 18:00:00+02	\N	58	\N	\N	\N	2015-05-20 17:00:00+02	\N	1	3	15	\N	3
+2015-05-19 19:00:00+02	\N	57	\N	\N	\N	2015-05-19 19:00:00+02	\N	2	1	15	\N	3
+2016-04-03 08:00:00+02	\N	277	\N	\N	\N	2016-04-03 00:00:00+02	\N	1	2	15	praxiseinweihung	3
+2015-07-31 10:00:00+02	\N	100	\N	\N	\N	2015-07-31 09:00:00+02	\N	1	3	15	erster Tag Umzug Einbau der Glastüren	3
+2015-09-02 16:00:00+02	\N	155	\N	\N	\N	2015-09-04 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-08-10 00:00:00+02	\N	117	\N	\N	\N	2015-08-10 00:00:00+02	\N	2	1	15	\N	3
+2015-08-11 13:03:35+02	\N	118	\N	\N	\N	2015-08-11 12:03:35.121+02	\N	2	1	15	\N	3
+2015-08-11 00:00:00+02	\N	119	\N	\N	\N	2015-08-11 00:00:00+02	\N	1	3	15	OPG Repaturversuch	3
+2015-08-12 00:00:00+02	\N	116	\N	\N	\N	2015-08-12 00:00:00+02	\N	1	3	15	\N	3
+2015-08-12 17:03:35+02	\N	120	\N	\N	\N	2015-08-12 12:03:35+02	\N	2	1	15	\N	3
+2015-08-13 00:00:00+02	\N	122	\N	\N	\N	2015-08-13 00:00:00+02	\N	2	1	15	\N	3
+2015-08-14 04:00:00+02	\N	123	\N	\N	\N	2015-08-14 00:00:00+02	\N	1	3	15	einrichtung praxis	3
+2015-08-14 04:00:00+02	\N	124	\N	\N	\N	2015-08-14 00:00:00+02	\N	2	1	15	\N	3
+2015-08-15 00:00:00+02	\N	125	\N	\N	\N	2015-08-15 00:00:00+02	\N	1	2	15	einrichtung praxis	3
+2015-08-17 00:00:00+02	\N	126	\N	\N	\N	2015-08-17 00:00:00+02	\N	1	3	15	miele thermodesinfektor drucker installiert	3
+2015-08-17 00:00:00+02	\N	127	\N	\N	\N	2015-08-17 00:00:00+02	\N	2	1	15	\N	3
+2015-08-18 04:00:00+02	\N	129	\N	\N	\N	2015-08-18 00:00:00+02	\N	2	1	15	\N	3
+2015-08-18 00:00:00+02	\N	128	\N	\N	\N	2015-08-18 00:00:00+02	\N	1	3	15	Röntgen abnahme aus münster	3
+2015-08-19 08:00:00+02	\N	130	\N	\N	\N	2015-08-19 00:00:00+02	\N	2	1	15	\N	3
+2015-08-19 00:00:00+02	\N	131	\N	\N	\N	2015-08-19 00:00:00+02	\N	1	3	15	Röntgen abnahme tüv	3
+2015-08-20 12:00:00+02	\N	132	\N	\N	\N	2015-08-20 00:00:00+02	\N	2	1	15	\N	3
+2015-08-20 00:00:00+02	\N	133	\N	\N	\N	2015-08-20 00:00:00+02	\N	1	3	15	repartur bodenreihiger	3
+2015-08-21 16:00:00+02	\N	135	\N	\N	\N	2015-08-21 00:00:00+02	\N	2	1	15	\N	3
+2015-08-21 00:00:00+02	\N	134	\N	\N	\N	2015-08-21 00:00:00+02	\N	1	3	15	abbau alte Röntegeanlage	3
+2015-08-22 20:00:00+02	\N	136	\N	\N	\N	2015-08-22 00:00:00+02	\N	2	1	15	\N	3
+2015-08-22 00:00:00+02	\N	137	\N	\N	\N	2015-08-22 00:00:00+02	\N	1	3	15	Wasser im Keller Heizung auf Störung	3
+2015-08-24 00:00:00+02	\N	138	\N	\N	\N	2015-08-24 00:00:00+02	\N	2	1	15	\N	3
+2015-08-25 04:00:00+02	\N	140	\N	\N	\N	2015-08-25 00:00:00+02	\N	2	1	15	\N	3
+2015-09-02 16:00:00+02	\N	156	\N	\N	\N	2015-09-04 00:00:00+02	\N	2	1	15	\N	3
+2015-08-25 00:00:00+02	\N	139	\N	\N	\N	2015-08-25 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-08-26 08:00:00+02	\N	142	\N	\N	\N	2015-08-26 00:00:00+02	\N	2	1	15	\N	3
+2015-08-27 08:00:00+02	\N	143	\N	\N	\N	2015-08-27 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-08-27 12:00:00+02	\N	144	\N	\N	\N	2015-08-27 00:00:00+02	\N	2	1	15	\N	3
+2015-08-28 16:00:00+02	\N	146	\N	\N	\N	2015-08-28 00:00:00+02	\N	2	1	15	\N	3
+2015-08-29 00:00:00+02	\N	148	\N	\N	\N	2015-08-31 00:00:00+02	\N	2	1	15	\N	3
+2015-08-30 04:00:00+02	\N	149	\N	\N	\N	2015-09-01 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-08-30 04:00:00+02	\N	150	\N	\N	\N	2015-09-01 00:00:00+02	\N	2	1	15	\N	3
+2015-08-31 08:00:00+02	\N	152	\N	\N	\N	2015-09-02 00:00:00+02	\N	2	1	15	\N	3
+2015-09-01 12:00:00+02	\N	153	\N	\N	\N	2015-09-03 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-09-01 12:00:00+02	\N	154	\N	\N	\N	2015-09-03 00:00:00+02	\N	2	1	15	\N	3
+2015-09-03 20:00:00+02	\N	157	\N	\N	\N	2015-09-05 00:00:00+02	\N	1	3	15	rohrreinigung praxiszimmer	3
+2015-09-03 20:00:00+02	\N	158	\N	\N	\N	2015-09-05 00:00:00+02	\N	2	1	15	\N	3
+2015-09-05 00:00:00+02	\N	159	\N	\N	\N	2015-09-06 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-05 00:00:00+02	\N	160	\N	\N	\N	2015-09-06 00:00:00+02	\N	2	1	15	\N	3
+2015-09-06 04:00:00+02	\N	161	\N	\N	\N	2015-09-07 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-06 04:00:00+02	\N	162	\N	\N	\N	2015-09-07 00:00:00+02	\N	2	1	15	\N	3
+2015-09-07 08:00:00+02	\N	163	\N	\N	\N	2015-09-08 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-07 08:00:00+02	\N	164	\N	\N	\N	2015-09-08 00:00:00+02	\N	2	1	15	\N	3
+2015-08-31 00:00:00+02	\N	151	\N	\N	\N	2015-09-02 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-08-28 00:00:00+02	\N	145	\N	\N	\N	2015-08-28 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-08-26 00:00:00+02	\N	141	\N	\N	\N	2015-08-26 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-08 12:00:00+02	\N	165	\N	\N	\N	2015-09-09 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-08 12:00:00+02	\N	166	\N	\N	\N	2015-09-09 00:00:00+02	\N	2	1	15	\N	3
+2015-09-09 16:00:00+02	\N	167	\N	\N	\N	2015-09-10 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-09 16:00:00+02	\N	168	\N	\N	\N	2015-09-10 00:00:00+02	\N	2	1	15	\N	3
+2015-09-10 20:00:00+02	\N	169	\N	\N	\N	2015-09-11 00:00:00+02	\N	1	3	15	Parkplatzarbeiten	3
+2015-09-10 20:00:00+02	\N	170	\N	\N	\N	2015-09-11 00:00:00+02	\N	2	1	15	\N	3
+2015-09-16 00:00:00+02	\N	172	\N	\N	\N	2015-09-16 00:00:00+02	\N	2	1	15	\N	3
+2015-09-17 04:00:00+02	\N	174	\N	\N	\N	2015-09-17 00:00:00+02	\N	2	1	15	\N	3
+2015-09-23 12:00:00+02	\N	186	\N	\N	\N	2015-09-23 00:00:00+02	\N	2	1	15	\N	3
+2015-09-28 00:00:00+02	\N	182	\N	\N	\N	2015-09-28 00:00:00+02	\N	2	1	15	\N	3
+2015-09-28 00:00:00+02	\N	181	\N	\N	\N	2015-09-28 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-09-29 04:00:00+02	\N	187	\N	\N	\N	2015-09-29 00:00:00+02	\N	2	1	15	\N	3
+2015-09-29 04:00:00+02	\N	188	\N	\N	\N	2015-09-29 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-09-30 08:00:00+02	\N	189	\N	\N	\N	2015-09-30 00:00:00+02	\N	2	1	15	\N	3
+2015-09-30 08:00:00+02	\N	190	\N	\N	\N	2015-09-30 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-10-01 12:00:00+02	\N	191	\N	\N	\N	2015-10-01 00:00:00+02	\N	2	1	15	\N	3
+2015-10-01 12:00:00+02	\N	192	\N	\N	\N	2015-10-01 00:00:00+02	\N	1	3	15	Installation neues Röntgengerät Probleme mit dem Software Procedia	3
+2015-10-12 00:00:00+02	\N	194	\N	\N	\N	2015-10-12 00:00:00+02	\N	2	1	15	\N	3
+2015-10-13 04:00:00+02	\N	195	\N	\N	\N	2015-10-13 00:00:00+02	\N	1	3	15	Parkplatzbau	3
+2015-10-13 04:00:00+02	\N	196	\N	\N	\N	2015-10-13 00:00:00+02	\N	2	1	15	\N	3
+2015-10-14 08:00:00+02	\N	197	\N	\N	\N	2015-10-14 00:00:00+02	\N	1	3	15	Parkplatzbau	3
+2015-10-14 08:00:00+02	\N	198	\N	\N	\N	2015-10-14 00:00:00+02	\N	2	1	15	\N	3
+2015-10-15 12:00:00+02	\N	199	\N	\N	\N	2015-10-15 00:00:00+02	\N	1	3	15	Parkplatzbau	3
+2015-10-15 12:00:00+02	\N	200	\N	\N	\N	2015-10-15 00:00:00+02	\N	2	1	15	\N	3
+2015-10-07 00:00:00+02	\N	201	\N	\N	\N	2015-10-07 00:00:00+02	\N	1	3	15	Wohnungsbesichtigung Mieter 210 -10 Interessenten-	3
+2015-10-15 00:00:00+02	\N	202	\N	\N	\N	2015-10-15 00:00:00+02	\N	2	1	15	\N	3
+2015-10-16 18:05:29+02	\N	204	\N	\N	\N	2015-10-16 17:05:29.989+02	\N	2	1	15	\N	3
+2015-11-03 00:00:00+01	\N	206	\N	\N	\N	2015-11-03 00:00:00+01	\N	2	1	15	\N	3
+2015-11-04 04:00:00+01	\N	210	\N	\N	\N	2015-11-04 00:00:00+01	\N	2	1	15	\N	3
+2015-11-04 00:00:00+01	\N	209	\N	\N	\N	2015-11-04 00:00:00+01	\N	1	3	15	Praxis Neues Personal plus Putzte in der Albrecht Wohnung	3
+2015-11-05 08:00:00+01	\N	212	\N	\N	\N	2015-11-05 00:00:00+01	\N	2	1	15	\N	3
+2015-11-05 00:00:00+01	\N	211	\N	\N	\N	2015-11-05 00:00:00+01	\N	1	3	15	Probleme mit der Elektrik 	3
+2015-11-06 14:59:58+01	\N	214	\N	\N	\N	2015-11-06 13:59:58.969+01	\N	2	1	15	\N	3
+2015-11-20 20:05:45+01	\N	216	\N	\N	\N	2015-11-20 19:05:45.573+01	\N	2	1	15	\N	3
+2015-11-18 00:00:00+01	\N	217	\N	\N	\N	2015-11-18 00:00:00+01	\N	1	3	15	Wohnungsbesichtigung Wohnung Albrecht und Woh. Rosenbleck	3
+2015-11-18 00:00:00+01	\N	218	\N	\N	\N	2015-11-18 00:00:00+01	\N	2	1	15	\N	3
+2015-11-25 00:00:00+01	\N	219	\N	\N	\N	2015-11-25 00:00:00+01	\N	1	3	15	renoveriung	3
+2015-11-25 00:00:00+01	\N	220	\N	\N	\N	2015-11-25 00:00:00+01	\N	2	1	15	\N	3
+2015-11-26 04:00:00+01	\N	221	\N	\N	\N	2015-11-26 00:00:00+01	\N	1	3	15	renoveriung	3
+2015-11-26 04:00:00+01	\N	222	\N	\N	\N	2015-11-26 00:00:00+01	\N	2	1	15	\N	3
+2015-11-27 08:00:00+01	\N	223	\N	\N	\N	2015-11-27 00:00:00+01	\N	1	3	15	renoveriung	3
+2015-11-27 08:00:00+01	\N	224	\N	\N	\N	2015-11-27 00:00:00+01	\N	2	1	15	\N	3
+2015-11-28 12:00:00+01	\N	226	\N	\N	\N	2015-11-28 00:00:00+01	\N	2	1	15	\N	3
+2015-12-08 00:00:00+01	\N	225	\N	\N	\N	2015-12-08 00:00:00+01	\N	1	3	15	Vermietung inkl. Vertrag mit Wohnung Rosenbleck	3
+2015-12-08 00:00:00+01	\N	227	\N	\N	\N	2015-12-08 00:00:00+01	\N	2	1	15	\N	3
+2015-12-09 04:00:00+01	\N	228	\N	\N	\N	2015-12-09 00:00:00+01	\N	1	3	15	Vermietung inkl. Vertrag mit Wohnung Rosenbleck	3
+2015-12-09 04:00:00+01	\N	229	\N	\N	\N	2015-12-09 00:00:00+01	\N	2	1	15	\N	3
+2015-12-10 00:00:00+01	\N	231	\N	\N	\N	2015-12-10 00:00:00+01	\N	2	1	15	\N	3
+2015-12-16 18:57:57+01	\N	233	\N	\N	\N	2015-12-16 17:57:57.461+01	\N	2	1	15	\N	3
+2016-04-06 04:00:00+02	\N	282	\N	\N	\N	2016-04-06 00:00:00+02	\N	1	2	30	briefkasten repaieren 210	3
+2017-12-04 00:00:00+01	\N	457	\N	\N	\N	2017-12-04 00:00:00+01	\N	2	1	49	Weihnachtsdeka und Serverupdate	3
+2017-12-06 00:00:00+01	\N	458	\N	\N	\N	2017-12-06 00:00:00+01	\N	2	1	49	Abnahme des Plakats an 212 für die Nutzung innen	3
+2017-12-12 00:00:00+01	\N	459	\N	\N	\N	2017-12-12 00:00:00+01	\N	2	1	49	megtron Pulverstrahlgerät defekt	3
+2017-12-13 00:00:00+01	\N	460	\N	\N	\N	2017-12-13 00:00:00+01	\N	2	1	49	installation des neuen Rahmens für die Rezeption	3
+2017-12-14 00:00:00+01	\N	461	\N	\N	\N	2017-12-14 00:00:00+01	\N	2	1	49	Reparatur Zimmer -2- Stuhl	3
+2017-12-15 00:00:00+01	\N	462	\N	\N	\N	2017-12-15 00:00:00+01	\N	2	1	132	Weihnachstfeier Schloss moyland	3
+2017-12-19 00:00:00+01	\N	463	\N	\N	\N	2017-12-19 00:00:00+01	\N	2	1	49	212 1 OG rechts Mieter meldet Wasser auf der Arbeitsfläche in der Küche. \r\n	2
+2017-12-20 00:00:00+01	\N	464	\N	\N	\N	2017-12-20 00:00:00+01	\N	2	1	49	Anschluss neues Telefon für Rezeption und Abrechnung\r\n	3
+2018-01-08 00:00:00+01	\N	465	\N	\N	\N	2018-01-08 00:00:00+01	\N	2	1	49	Wasserschade Wohnung Fehlhaber Küche	2
+2018-01-09 00:00:00+01	\N	466	\N	\N	\N	2018-01-09 00:00:00+01	\N	2	1	49	Einrichtung Betriebssystem Apo vx60	3
+2018-01-10 00:00:00+01	\N	467	\N	\N	\N	2018-01-10 00:00:00+01	\N	2	1	49	Druckerproblem HP laser	3
+2018-01-18 00:00:00+01	\N	468	\N	\N	\N	2018-01-18 00:00:00+01	\N	2	1	49	Sturmschäden beseitigen	2
+2018-01-21 00:00:00+01	\N	471	\N	\N	\N	2018-01-21 00:00:00+01	\N	2	1	49	Lampen an der Rezeption anbringen	3
+2018-01-22 00:00:00+01	\N	472	\N	\N	\N	2018-01-22 00:00:00+01	\N	2	1	49	Schalldämmung neben der Lampe Rezeption anbringen	3
+2018-02-07 00:00:00+01	\N	481	\N	\N	\N	2018-02-07 00:00:00+01	\N	2	1	49	Besprechung Kompressor problem	3
+2018-01-24 00:00:00+01	\N	473	\N	\N	\N	2018-01-24 00:00:00+01	\N	2	1	49	Wohnungsbesichtigung 2 Terrassen und 2Zi Wohnung (Zander)	2
+2018-01-25 00:00:00+01	\N	474	\N	\N	\N	2018-01-25 00:00:00+01	\N	2	1	49	Reparatur Blech auf Garagen - Sturmschaden -	2
+2018-01-30 00:00:00+01	\N	475	\N	\N	\N	2018-01-30 00:00:00+01	\N	2	1	49	Reparatur Abstufung Praxis	3
+2018-01-31 00:00:00+01	\N	476	\N	\N	\N	2018-01-31 00:00:00+01	\N	2	1	49	Übergabe Wohnung Hein	2
+2018-02-01 00:00:00+01	\N	477	\N	\N	\N	2018-02-01 00:00:00+01	\N	2	1	49	Abnahme Wohnung Zander	2
+2018-02-02 00:00:00+01	\N	478	\N	\N	\N	2018-02-02 00:00:00+01	\N	2	1	49	Update Apollonia 60a Server	3
+2018-02-05 00:00:00+01	\N	479	\N	\N	\N	2018-02-05 00:00:00+01	\N	2	1	49	Druckerinstallation	3
+2018-02-06 00:00:00+01	\N	480	\N	\N	\N	2018-02-06 00:00:00+01	\N	2	1	49	Austausch der Türen 212 2OG rechts und 212 1OG links Gespräch mit Ignacek	2
+2018-02-09 00:00:00+01	\N	482	\N	\N	\N	2018-02-09 00:00:00+01	\N	2	1	49	procedia kommt in die praxis	3
+2018-02-12 00:00:00+01	\N	483	\N	\N	\N	2018-02-12 00:00:00+01	\N	2	1	49	digitales Röntgen geht nicht...	3
+2018-02-19 00:00:00+01	\N	484	\N	\N	\N	2018-02-19 00:00:00+01	\N	2	1	49	Server backup	3
+2018-02-15 00:00:00+01	\N	485	\N	\N	\N	2018-02-15 00:00:00+01	\N	2	1	49	Einweisung neuer Hausmeister	2
+2018-02-20 00:00:00+01	\N	486	\N	\N	\N	2018-02-20 00:00:00+01	\N	2	1	49	Plakate aussen Praxis werden angebracht	3
+2018-02-16 00:00:00+01	\N	487	\N	\N	\N	2018-02-16 00:00:00+01	\N	2	1	49	Vorbereitung Nachdienst /Notdienst	3
+2018-03-06 00:00:00+01	\N	488	\N	\N	\N	2018-03-06 00:00:00+01	\N	2	1	49	Röntgen Konstanz Prüfung 	3
+2018-03-07 00:00:00+01	\N	489	\N	\N	\N	2018-03-07 00:00:00+01	\N	2	1	49	Sengen Hausmeister Besprechung aufgaben	2
+2018-03-08 00:00:00+01	\N	490	\N	\N	\N	2018-03-08 00:00:00+01	\N	2	1	49	pzr Reinigunggerät defekt	3
+2018-03-14 00:00:00+01	\N	491	\N	\N	\N	2018-03-14 00:00:00+01	\N	2	1	49	Pawkickei Wasserfleck an der Decke 	2
+2018-03-15 00:00:00+01	\N	492	\N	\N	\N	2018-03-15 00:00:00+01	\N	2	1	49	Heizung Gergorski defekt Einstellung 	2
+2018-03-12 00:00:00+01	\N	493	\N	\N	\N	2018-03-12 00:00:00+01	\N	2	1	49	Hausmeistereinweiseung	2
+2018-03-22 00:00:00+01	\N	494	\N	\N	\N	2018-03-22 00:00:00+01	\N	2	1	49	Zimmer -3- Abstufung defekt 	3
+2018-03-23 00:00:00+01	\N	495	\N	\N	\N	2018-03-23 00:00:00+01	\N	2	1	49	Zimmer -3- Abstufung defekt 	3
+2018-09-27 00:00:00+02	\N	567	\N	\N	\N	2018-09-27 00:00:00+02	\N	2	1	45	Mietvertrag unterschreiben für 212 1 OG links. Termin mit Familie Bollmann.	2
+2018-08-14 00:00:00+02	\N	558	\N	\N	\N	2018-08-14 00:00:00+02	\N	2	1	45	Reparatur Zimmer -3- Stuhl Motor zu langsam	3
+2018-08-15 00:00:00+02	\N	559	\N	\N	\N	2018-08-15 00:00:00+02	\N	2	1	45	Mieter 212 2OG links Waschbecken undicht Tür schliesst nicht	2
+2018-09-12 00:00:00+02	\N	560	\N	\N	\N	2018-09-12 00:00:00+02	\N	2	1	45	Besichtigung Wohnung 212 1OG links	2
+2018-09-13 00:00:00+02	\N	561	\N	\N	\N	2018-09-13 00:00:00+02	\N	2	1	45	Praxis Zimmer 4 Computer defekt	3
+2018-09-14 00:00:00+02	\N	562	\N	\N	\N	2018-09-14 00:00:00+02	\N	2	1	45	Update installieren Praxissoftware	3
+2018-09-17 00:00:00+02	\N	563	\N	\N	\N	2018-09-17 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1 OG links	2
+2018-09-18 00:00:00+02	\N	564	\N	\N	\N	2018-09-18 00:00:00+02	\N	2	1	45	defektes Rollo repariert 212 EG	2
+2018-09-19 00:00:00+02	\N	565	\N	\N	\N	2018-09-19 00:00:00+02	\N	2	1	45	Installation Klimaanlagen Praxis	3
+2018-09-20 00:00:00+02	\N	566	\N	\N	\N	2018-09-20 00:00:00+02	\N	2	1	45	Defekter Stuhl Zimmer-4-	3
+2018-10-05 00:00:00+02	\N	572	\N	\N	\N	2018-10-05 00:00:00+02	\N	2	1	45	Defekter Stuhl Zimmer -1-	3
+2018-09-24 00:00:00+02	\N	568	\N	\N	\N	2018-09-24 00:00:00+02	\N	2	1	45	Defekte Absaugung Zimmer -3- Dürr telefoniert.	3
+2018-09-25 00:00:00+02	\N	569	\N	\N	\N	2018-09-25 00:00:00+02	\N	2	1	45	Defekte Absaugung Zimmer -3- Spannung überprüft. 24 Volt OK.	3
+2018-09-26 00:00:00+02	\N	570	\N	\N	\N	2018-09-26 00:00:00+02	\N	2	1	110	Düsseldorf Wirtschaftlichkeitsprüfung KZV	3
+2018-09-21 00:00:00+02	\N	571	\N	\N	\N	2018-09-21 00:00:00+02	\N	2	1	45	Stuhl Zimmer -2- Behandlungslampe defekt	3
+2018-10-02 00:00:00+02	\N	573	\N	\N	\N	2018-10-02 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2018-10-03 00:00:00+02	\N	574	\N	\N	\N	2018-10-03 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1OG links 2 runde	2
+2018-10-04 00:00:00+02	\N	575	\N	\N	\N	2018-10-04 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1OG links 3 runde	2
+2018-10-06 00:00:00+02	\N	576	\N	\N	\N	2018-10-06 00:00:00+02	\N	2	1	45	Jalousie Zimmer -2- Aufhängung defekt	3
+2018-10-17 00:00:00+02	\N	578	\N	\N	\N	2018-10-17 00:00:00+02	\N	2	1	45	Fliesen Rezeption defekt	3
+2018-10-07 00:00:00+02	\N	577	\N	\N	\N	2018-10-07 00:00:00+02	\N	2	1	45	Dürr Absaugung Speibecken ohne Funktion Repariert.	3
+2018-10-24 00:00:00+02	\N	579	\N	\N	\N	2018-10-24 00:00:00+02	\N	2	1	45	Lampen Rezeption defekt 	3
+2018-10-25 00:00:00+02	\N	580	\N	\N	\N	2018-10-25 00:00:00+02	\N	2	1	45	Heizung 212 2OG links ohne Funktion	2
+2018-11-01 00:00:00+01	\N	581	\N	\N	\N	2018-11-01 00:00:00+01	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2018-11-03 00:00:00+01	\N	582	\N	\N	\N	2018-11-03 00:00:00+01	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2018-11-04 00:00:00+01	\N	583	\N	\N	\N	2018-11-04 00:00:00+01	\N	2	1	45	Softwareupdate Procedia Praxis	3
+2018-11-06 00:00:00+01	\N	584	\N	\N	\N	2018-11-06 00:00:00+01	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2018-11-07 00:00:00+01	\N	585	\N	\N	\N	2018-11-07 00:00:00+01	\N	2	1	45	Wohnungsbesichtigung 212 1OG rechts inkl. neuem Mietvertrag	2
+2018-01-19 04:00:00+01	\N	469	\N	\N	\N	2018-01-19 00:00:00+01	\N	2	1	49	Sturmschäden beseitigen	3
+2018-01-20 08:00:00+01	\N	470	\N	\N	\N	2018-01-20 00:00:00+01	\N	2	1	49	Sturmschäden beseitigen	3
+2018-11-08 00:00:00+01	\N	586	\N	\N	\N	2018-11-08 00:00:00+01	\N	2	1	45	Turbine Zimmer -2- zu geringe Leistung	3
+2018-11-10 00:00:00+01	\N	587	\N	\N	\N	2018-11-10 00:00:00+01	\N	2	1	45	Kompressorwartung	3
+2018-11-13 00:00:00+01	\N	588	\N	\N	\N	2018-11-13 00:00:00+01	\N	2	1	45	Vorbereitung EGK 	3
+2018-11-14 00:00:00+01	\N	589	\N	\N	\N	2018-11-14 00:00:00+01	\N	2	1	45	Vorbereitung EGK Teil-2-	3
+2018-11-15 00:00:00+01	\N	590	\N	\N	\N	2018-11-15 00:00:00+01	\N	2	1	45	Vorbereitung EGK Teil-3-	3
+2018-11-16 00:00:00+01	\N	591	\N	\N	\N	2018-11-16 00:00:00+01	\N	2	1	45	WAN Update für IPAD	3
+2018-11-17 00:00:00+01	\N	592	\N	\N	\N	2018-11-17 00:00:00+01	\N	2	1	45	Ausfall Rechner Rezeption	3
+2018-11-20 00:00:00+01	\N	593	\N	\N	\N	2018-11-20 00:00:00+01	\N	2	1	45	Wand streichen Wartezimmer Personalbilder	3
+2018-11-30 00:00:00+01	\N	594	\N	\N	\N	2018-11-30 00:00:00+01	\N	2	1	45	Wohnungsübergabe Fehlhaber	2
+2018-12-01 00:00:00+01	\N	595	\N	\N	\N	2018-12-01 00:00:00+01	\N	2	1	45	Wohnungsübergabe neue Mieterin 212 1OG rechts	2
+2018-12-02 00:00:00+01	\N	596	\N	\N	\N	2018-12-02 00:00:00+01	\N	2	1	45	Inbetriebnahme neues Kartenlesegerät	3
+2018-12-05 00:00:00+01	\N	597	\N	\N	\N	2018-12-05 00:00:00+01	\N	2	1	45	Drucker einstellen Rezepte	3
+2018-12-06 00:00:00+01	\N	598	\N	\N	\N	2018-12-06 00:00:00+01	\N	2	1	45	Installation neuer Rezeptionsrechner (iMac)	3
+2018-12-10 00:00:00+01	\N	599	\N	\N	\N	2018-12-10 00:00:00+01	\N	2	1	45	Defektes EMS Gerät (Pulverstrahl)	3
+2018-12-11 00:00:00+01	\N	600	\N	\N	\N	2018-12-11 00:00:00+01	\N	2	1	45	Heizung für Mieter 212 2OG links höher gestellt 	2
+2018-12-12 00:00:00+01	\N	601	\N	\N	\N	2018-12-12 00:00:00+01	\N	2	1	45	Stromversorgung 212 1OG rechts EVO Zählersperrung	2
+2018-12-14 00:00:00+01	\N	602	\N	\N	\N	2018-12-14 00:00:00+01	\N	2	1	45	Schlüsselübergabeb Sengün 	2
+2018-12-15 00:00:00+01	\N	603	\N	\N	\N	2018-12-15 00:00:00+01	\N	2	1	45	Apollonia update	3
+2018-12-18 00:00:00+01	\N	604	\N	\N	\N	2018-12-18 00:00:00+01	\N	2	1	45	Lichtleiste Rezeption installiert	3
+2018-12-19 00:00:00+01	\N	605	\N	\N	\N	2018-12-19 00:00:00+01	\N	2	1	45	Therme 212 1OG rechts zündet nicht neue Mieterin	2
+2018-12-20 00:00:00+01	\N	606	\N	\N	\N	2018-12-20 00:00:00+01	\N	2	1	45	Telefonkonferenz Procedia 	3
+2018-12-21 00:00:00+01	\N	607	\N	\N	\N	2018-12-21 00:00:00+01	\N	2	1	45	Vollmann Renovierung 212 1OG links	2
+2019-01-09 00:00:00+01	\N	608	\N	\N	\N	2019-01-09 00:00:00+01	\N	2	1	45	Mülltonnen 212 werden nicht geleert 	2
+2019-01-10 00:00:00+01	\N	609	\N	\N	\N	2019-01-10 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 eg	2
+2019-01-15 00:00:00+01	\N	610	\N	\N	\N	2019-01-15 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 eg	2
+2019-01-18 00:00:00+01	\N	611	\N	\N	\N	2019-01-18 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 eg	2
+2019-01-21 00:00:00+01	\N	612	\N	\N	\N	2019-01-21 00:00:00+01	\N	2	1	45	Vertrag Hausmeister sowie Wohnung 212 EG	2
+2019-01-22 00:00:00+01	\N	613	\N	\N	\N	2019-01-22 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 1 OG links	2
+2019-01-24 00:00:00+01	\N	615	\N	\N	\N	2019-01-24 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 1 OG links. Habe es jetzt einem Makler übergeben.	2
+2019-01-23 00:00:00+01	\N	614	\N	\N	\N	2019-01-23 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 1 OG links	2
+2019-01-28 00:00:00+01	\N	617	\N	\N	\N	2019-01-28 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 1 OG links. Habe es jetzt einem Makler übergeben.	2
+2019-01-25 00:00:00+01	\N	616	\N	\N	\N	2019-01-25 00:00:00+01	\N	2	1	45	Besichtigung Wohnung 212 1 OG links. Habe es jetzt einem Makler übergeben.	2
+2019-01-29 00:00:00+01	\N	618	\N	\N	\N	2019-01-29 00:00:00+01	\N	2	1	45	Mietvertrag 212 1og links	2
+2019-01-30 00:00:00+01	\N	619	\N	\N	\N	2019-01-30 00:00:00+01	\N	2	1	45	Stuhl Zimmer -3- ohne Funktion	3
+2019-02-11 00:00:00+01	\N	624	\N	\N	\N	2019-02-11 00:00:00+01	\N	2	1	45	Lesegerät Praxis ausgefallen Karteneinlesung nicht möglich. Switch neu konfiguriert	3
+2019-01-31 00:00:00+01	\N	620	\N	\N	\N	2019-01-31 00:00:00+01	\N	2	1	45	Hauswirtschaftsraum 212 Platz schaffen für neue Mieter Waschmaschine 	2
+2019-02-02 00:00:00+01	\N	621	\N	\N	\N	2019-02-02 00:00:00+01	\N	2	1	45	Treffen mit Hausmeister Januar fertig Stundenzettel sowie Bilanz erster Monat	2
+2019-02-03 00:00:00+01	\N	622	\N	\N	\N	2019-02-03 00:00:00+01	\N	2	1	45	Mieter 2OG links Stromanschluss Waschmaschine defekt?	2
+2019-02-04 00:00:00+01	\N	623	\N	\N	\N	2019-02-04 00:00:00+01	\N	2	1	45	Lesegerät Praxis ausgefallen Karteneinlesung nicht möglich. Telefonsupport Procedia	3
+2019-02-13 00:00:00+01	\N	625	\N	\N	\N	2019-02-13 00:00:00+01	\N	2	1	45	Wasserdruck Wohnung 212 1OG li zu niedrig Wasser  nachgefüllt.	2
+2019-02-10 00:00:00+01	\N	626	\N	\N	\N	2019-02-10 00:00:00+01	\N	2	1	45	Besichtigungstermin Wohnung 210 2OGrechts	2
+2019-02-18 00:00:00+01	\N	627	\N	\N	\N	2019-02-18 00:00:00+01	\N	2	1	45	Besichtigungstermin Wohnung Pawlick	2
+2019-03-12 00:00:00+01	\N	629	\N	\N	\N	2019-03-12 00:00:00+01	\N	2	1	45	Sturmschaden Dach	2
+2019-02-19 00:00:00+01	\N	630	\N	\N	\N	2019-02-19 00:00:00+01	\N	2	1	45	Besichtigungstermin Wohnung Pawlick	2
+2019-02-20 00:00:00+01	\N	631	\N	\N	\N	2019-02-20 00:00:00+01	\N	2	1	45	Besichtigungstermin Wohnung Pawlick	2
+2019-03-13 00:00:00+01	\N	632	\N	\N	\N	2019-03-13 00:00:00+01	\N	2	1	45	Sturmschaden Dach	2
+2019-03-14 00:00:00+01	\N	633	\N	\N	\N	2019-03-14 00:00:00+01	\N	2	1	45	Sturmschaden Dach	2
+2019-03-15 00:00:00+01	\N	634	\N	\N	\N	2019-03-15 00:00:00+01	\N	2	1	45	Vermietung Pawlick Besichtigung	2
+2019-03-17 00:00:00+01	\N	635	\N	\N	\N	2019-03-17 00:00:00+01	\N	2	1	45	Vermietung Pawlick Besichtigung	2
+2019-03-25 00:00:00+01	\N	636	\N	\N	\N	2019-03-25 00:00:00+01	\N	2	1	45	Vermietung Pawlick Besichtigung	2
+2021-06-26 00:00:00+02	\N	1021	\N	\N	\N	2021-06-26 00:00:00+02	\N	\N	1	43	Opti Inventur Praxis	3
+2021-06-28 00:00:00+02	\N	1022	\N	\N	\N	2021-06-28 00:00:00+02	\N	\N	1	43	Probleme Konrektor Praxis neue ePatientenkarte	3
+2021-06-29 00:00:00+02	\N	1023	\N	\N	\N	2021-06-29 00:00:00+02	\N	\N	1	43	noch immer Probleme Konrektor Praxis neue ePatientenkarte -Verbindungsabbrüche	3
+2021-06-30 00:00:00+02	\N	1024	\N	\N	\N	2021-06-30 00:00:00+02	\N	\N	1	43	Stromausfall Haus 210 Ein Phase ist die Sicherung heraus Service von der EVO kam	2
+2019-03-29 00:00:00+01	\N	637	\N	\N	\N	2019-03-29 00:00:00+01	\N	2	1	45	Vermietung Pawlick Besichtigung	2
+2019-03-31 00:00:00+01	\N	638	\N	\N	\N	2019-03-31 00:00:00+01	\N	2	1	45	Wohnungsübergabe Kronen	2
+2019-04-01 00:00:00+02	\N	639	\N	\N	\N	2019-04-01 00:00:00+02	\N	2	1	45	Wohnungsübergabe Taub	2
+2019-04-02 00:00:00+02	\N	640	\N	\N	\N	2019-04-02 00:00:00+02	\N	2	1	45	Absaugung Zi -4- defekt Membran getauscht	3
+2019-04-03 00:00:00+02	\N	641	\N	\N	\N	2019-04-03 00:00:00+02	\N	2	1	45	Absaugung Zi -2- defekt Membran getauscht	3
+2019-04-04 00:00:00+02	\N	642	\N	\N	\N	2019-04-04 00:00:00+02	\N	2	1	45	EMS Gerät Zimmer -1- ohne Funktion	3
+2019-04-08 00:00:00+02	\N	643	\N	\N	\N	2019-04-08 00:00:00+02	\N	2	1	45	Absaugung Zimmer -2- ausgefallen. Saugverbindung verstopft.	3
+2019-04-09 00:00:00+02	\N	644	\N	\N	\N	2019-04-09 00:00:00+02	\N	2	1	45	Kündigung 210 2OG links Dalkiran besprechen	2
+2019-04-11 00:00:00+02	\N	645	\N	\N	\N	2019-04-11 00:00:00+02	\N	2	1	45	Defekte Abstufung Zimmer -2-	3
+2019-04-12 00:00:00+02	\N	646	\N	\N	\N	2019-04-12 00:00:00+02	\N	2	1	45	Abstufung Zimmer -2- der Vakkumschlauch war verstopft  behoben (gereinigt)	3
+2019-04-13 00:00:00+02	\N	647	\N	\N	\N	2019-04-13 00:00:00+02	\N	2	1	45	212 1OG links Schaden auf der Terrasse Dielen biegen sich hoch	2
+2019-04-14 00:00:00+02	\N	648	\N	\N	\N	2019-04-14 00:00:00+02	\N	2	1	45	212 1OG links Schaden auf der Terrasse mit Handwerker besprechen	2
+2019-04-15 00:00:00+02	\N	649	\N	\N	\N	2019-04-15 00:00:00+02	\N	2	1	45	Installation 6 platz im Computer (plus ein Arbeitsplatz)	3
+2019-04-23 00:00:00+02	\N	650	\N	\N	\N	2019-04-23 00:00:00+02	\N	2	1	45	Vorbereitung Umbau	3
+2019-04-24 00:00:00+02	\N	651	\N	\N	\N	2019-04-24 00:00:00+02	\N	2	1	45	Vorbereitung Umbau	3
+2019-04-25 00:00:00+02	\N	652	\N	\N	\N	2019-04-25 00:00:00+02	\N	2	1	45	Vorbereitung Umbau	3
+2019-04-26 00:00:00+02	\N	653	\N	\N	\N	2019-04-26 00:00:00+02	\N	2	1	45	Vorbereitung Umbau	3
+2019-05-06 00:00:00+02	\N	654	\N	\N	\N	2019-05-06 00:00:00+02	\N	2	1	45	Umbau Praxis neue Räume	2
+2019-05-07 00:00:00+02	\N	655	\N	\N	\N	2019-05-07 00:00:00+02	\N	2	1	45	Umbau Praxis neue Räume	2
+2019-05-08 00:00:00+02	\N	656	\N	\N	\N	2019-05-08 00:00:00+02	\N	2	1	45	Umbau Praxis neue Räume	2
+2019-05-09 00:00:00+02	\N	657	\N	\N	\N	2019-05-09 00:00:00+02	\N	2	1	45	Umbau Praxis neue Räume	2
+2019-05-11 00:00:00+02	\N	659	\N	\N	\N	2019-05-11 00:00:00+02	\N	2	1	45	Gartenarbeiten vor der Praxis	2
+2019-05-12 00:00:00+02	\N	660	\N	\N	\N	2019-05-12 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2019-05-13 00:00:00+02	\N	661	\N	\N	\N	2019-05-13 00:00:00+02	\N	2	1	45	Wohnungsbesichtigung 212 1OG links	2
+2019-05-14 00:00:00+02	\N	662	\N	\N	\N	2019-05-14 00:00:00+02	\N	2	1	45	Zimmer Wasser Speibecken defekt	3
+2019-05-15 00:00:00+02	\N	663	\N	\N	\N	2019-05-15 00:00:00+02	\N	2	1	45	Zimmer -4- Absaugung defekt	3
+2019-05-16 00:00:00+02	\N	664	\N	\N	\N	2019-05-16 00:00:00+02	\N	2	1	45	Umbau Praxis Besprechung Fliesen	3
+2019-05-17 00:00:00+02	\N	665	\N	\N	\N	2019-05-17 00:00:00+02	\N	2	1	45	Umbau Praxis Besprechung Klempner	3
+2019-05-18 00:00:00+02	\N	666	\N	\N	\N	2019-05-18 00:00:00+02	\N	2	1	45	Besichtigung Terassenwohnung	2
+2019-05-19 00:00:00+02	\N	667	\N	\N	\N	2019-05-19 00:00:00+02	\N	2	1	45	Installation Rollo für Zimmer -4-	3
+2019-05-20 00:00:00+02	\N	668	\N	\N	\N	2019-05-20 00:00:00+02	\N	2	1	45	Besichtigung Terrasse	2
+2019-05-23 00:00:00+02	\N	669	\N	\N	\N	2019-05-23 00:00:00+02	\N	2	1	45	Besichtigung Terrasse	2
+2019-05-24 00:00:00+02	\N	670	\N	\N	\N	2019-05-24 00:00:00+02	\N	2	1	45	Besichtigung Terrassewohnung	2
+2019-05-26 00:00:00+02	\N	671	\N	\N	\N	2019-05-26 00:00:00+02	\N	2	1	45	Besichtigung Terrassewohnung	2
+2019-05-28 00:00:00+02	\N	672	\N	\N	\N	2019-05-28 00:00:00+02	\N	2	1	45	neuer Mietvertrag Terrassewohnung	2
+2019-06-11 00:00:00+02	\N	673	\N	\N	\N	2019-06-11 00:00:00+02	\N	2	1	45	Fahrradkeller Schloss defekt	2
+2019-06-12 00:00:00+02	\N	674	\N	\N	\N	2019-06-12 00:00:00+02	\N	2	1	45	Sterie Datenausleser defekt	3
+2019-06-13 00:00:00+02	\N	675	\N	\N	\N	2019-06-13 00:00:00+02	\N	2	1	45	Update Software Procedia 	3
+2019-06-14 00:00:00+02	\N	676	\N	\N	\N	2019-06-14 00:00:00+02	\N	2	1	45	Kartenleser der KZV Update eingespielt	3
+2019-06-15 00:00:00+02	\N	677	\N	\N	\N	2019-06-15 00:00:00+02	\N	2	1	45	Alle Rechner auf neues ICLOUD System umgestellt	3
+2019-06-16 00:00:00+02	\N	678	\N	\N	\N	2019-06-16 00:00:00+02	\N	2	1	45	IPADS mit Befragungsbogen "DUO" ausgerüstet.	3
+2019-06-17 00:00:00+02	\N	679	\N	\N	\N	2019-06-17 00:00:00+02	\N	2	1	45	Wohnung 212 1OG links Heizungswartung Besprechung	2
+2019-06-21 00:00:00+02	\N	680	\N	\N	\N	2019-06-21 00:00:00+02	\N	2	1	45	Datensicherung der Praxis und aller Rechner durchgeführt	3
+2019-06-30 00:00:00+02	\N	686	\N	\N	\N	2019-06-30 00:00:00+02	\N	2	1	45	Kündigung Wohnung Dalkiran	2
+2019-06-24 00:00:00+02	\N	681	\N	\N	\N	2019-06-24 00:00:00+02	\N	2	1	45	Umbau neue Räume 	3
+2019-06-25 00:00:00+02	\N	682	\N	\N	\N	2019-06-25 00:00:00+02	\N	2	1	45	Umbau neue Räume 	3
+2019-06-26 00:00:00+02	\N	683	\N	\N	\N	2019-06-26 00:00:00+02	\N	2	1	45	Umbau neue Räume 	3
+2019-06-28 00:00:00+02	\N	684	\N	\N	\N	2019-06-28 00:00:00+02	\N	2	1	45	Umbau Zimmer -5-	3
+2019-06-29 00:00:00+02	\N	685	\N	\N	\N	2019-06-29 00:00:00+02	\N	2	1	45	Umbau Zimmer -6-	3
+2019-07-02 00:00:00+02	\N	687	\N	\N	\N	2019-07-02 00:00:00+02	\N	2	1	45	212 1 OG links \bKeller neu zuordnen	2
+2019-07-03 00:00:00+02	\N	688	\N	\N	\N	2019-07-03 00:00:00+02	\N	2	1	45	212 \bKeller hinten rechts für die Praxis neu einteilen	2
+2019-07-04 00:00:00+02	\N	689	\N	\N	\N	2019-07-04 00:00:00+02	\N	2	1	45	Wohnungsübergabe Hlavata	2
+2019-07-05 00:00:00+02	\N	690	\N	\N	\N	2019-07-05 00:00:00+02	\N	2	1	45	Wohnungsübergabe Madeleine Geier 212 1 OG links	2
+2019-07-08 00:00:00+02	\N	691	\N	\N	\N	2019-07-08 00:00:00+02	\N	2	1	45	Vorbereitung QM Praxis	3
+2019-05-10 16:00:00+02	\N	658	\N	\N	\N	2019-05-10 00:00:00+02	\N	2	1	45	Umbau Praxis neue Räume	3
+2019-07-09 00:00:00+02	\N	692	\N	\N	\N	2019-07-09 00:00:00+02	\N	2	1	45	Terrasse gereinigt Hcohdruckreiniger	2
+2019-07-10 00:00:00+02	\N	693	\N	\N	\N	2019-07-10 00:00:00+02	\N	2	1	45	Terrasse Abtrennung nach Sturm neu befestigt	2
+2019-07-12 00:00:00+02	\N	694	\N	\N	\N	2019-07-12 00:00:00+02	\N	2	1	45	Zimmer -5- und -6- Beleuchtung angebracht.	2
+2019-07-15 00:00:00+02	\N	695	\N	\N	\N	2019-07-15 00:00:00+02	\N	2	1	45	Madelein Geier 212 1 OG links Badewanne verstopft	2
+2019-07-16 00:00:00+02	\N	696	\N	\N	\N	2019-07-16 00:00:00+02	\N	2	1	45	QM in der Praxis	3
+2019-07-17 00:00:00+02	\N	697	\N	\N	\N	2019-07-17 00:00:00+02	\N	2	1	45	Besichtigung Wohnung 210 1 OG links und 1 OG rechts	2
+2019-07-18 00:00:00+02	\N	698	\N	\N	\N	2019-07-18 00:00:00+02	\N	2	1	45	Besichtigung Wohnung 210 1 OG links und 1 OG rechts	2
+2019-07-19 00:00:00+02	\N	699	\N	\N	\N	2019-07-19 00:00:00+02	\N	2	1	45	Vorbereitung QM -Schulung	3
+2019-07-20 00:00:00+02	\N	700	\N	\N	\N	2019-07-20 00:00:00+02	\N	2	1	45	Vorbereitung QM -Schulung	3
+2019-08-09 00:00:00+02	\N	717	\N	\N	\N	2019-08-09 00:00:00+02	\N	2	1	45	Besichtigung 210 2OG rechts	2
+2019-07-22 00:00:00+02	\N	701	\N	\N	\N	2019-07-22 00:00:00+02	\N	2	1	45	Einstellungen Zimmer 5 und 6	3
+2019-07-23 00:00:00+02	\N	702	\N	\N	\N	2019-07-23 00:00:00+02	\N	2	1	45	Besichtigung 210 2 OG links	2
+2019-07-24 00:00:00+02	\N	703	\N	\N	\N	2019-07-24 00:00:00+02	\N	2	1	45	Besichtigung 210 2 OG links	2
+2019-07-26 00:00:00+02	\N	704	\N	\N	\N	2019-07-26 00:00:00+02	\N	2	1	45	Besichtigung 210 2 OG links	2
+2019-07-29 00:00:00+02	\N	705	\N	\N	\N	2019-07-29 00:00:00+02	\N	2	1	45	Stuhle zimmer -5- 50cm versetzt.	3
+2019-07-30 00:00:00+02	\N	706	\N	\N	\N	2019-07-30 00:00:00+02	\N	2	1	45	Stuhle zimmer -6- 50cm versetzt.	3
+2019-07-31 00:00:00+02	\N	707	\N	\N	\N	2019-07-31 00:00:00+02	\N	2	1	45	Mietvertrag unterschrieben 210 2 OG links	2
+2019-08-01 00:00:00+02	\N	708	\N	\N	\N	2019-08-01 00:00:00+02	\N	2	1	45	Terrasse -1- Trennwand verbogen	2
+2019-08-02 00:00:00+02	\N	709	\N	\N	\N	2019-08-02 00:00:00+02	\N	2	1	45	Terrasse -1- Trennwand verbogen neue Befestigung angebracht	2
+2019-08-04 00:00:00+02	\N	710	\N	\N	\N	2019-08-04 00:00:00+02	\N	2	1	45	Elektriker Lanfermann Fehler beseitigen Gegensprechanlage	3
+2019-08-06 00:00:00+02	\N	711	\N	\N	\N	2019-08-06 00:00:00+02	\N	2	1	45	neuer Sonosanalge Zimmer 5und 6	3
+2019-08-20 00:00:00+02	\N	724	\N	\N	\N	2019-08-20 00:00:00+02	\N	2	1	45	Drucker Rezeption ohne Funktion neu verkabelt!	3
+2019-08-21 00:00:00+02	\N	725	\N	\N	\N	2019-08-21 00:00:00+02	\N	2	1	45	Hausmeisterbesprechung vor Urlaub	2
+2019-08-07 00:00:00+02	\N	712	\N	\N	\N	2019-08-07 00:00:00+02	\N	2	1	45	Datensicherung Praxis neu eingestellt	3
+2019-09-11 00:00:00+02	\N	726	\N	\N	\N	2019-09-11 00:00:00+02	\N	2	1	45	Stromausfall praxis	3
+2019-08-08 00:00:00+02	\N	716	\N	\N	\N	2019-08-08 00:00:00+02	\N	2	1	45	Abgeleich iPads für Solo Aufklärung neu 	3
+2019-08-08 00:00:00+02	\N	713	\N	\N	\N	2019-08-08 00:00:00+02	\N	2	1	45	Serverupdate auf Mojave	3
+2019-08-08 00:00:00+02	\N	715	\N	\N	\N	2019-08-08 00:00:00+02	\N	2	1	45	Update Windows -7- Röntgenrevhner auf neue Version	3
+2019-08-08 00:00:00+02	\N	714	\N	\N	\N	2019-08-08 00:00:00+02	\N	2	1	45	Installation neuer Server  Mac mini 	3
+2019-08-10 00:00:00+02	\N	718	\N	\N	\N	2019-08-10 00:00:00+02	\N	2	1	45	Vertragsunterzeichnung Wohnung	2
+2019-08-11 00:00:00+02	\N	719	\N	\N	\N	2019-08-11 00:00:00+02	\N	2	1	45	Zimmer 5 Wasserhahn undicht	3
+2019-08-12 00:00:00+02	\N	720	\N	\N	\N	2019-08-12 00:00:00+02	\N	2	1	45	Zimmer 6 Stuhl ohne Funktion	3
+2019-08-13 00:00:00+02	\N	721	\N	\N	\N	2019-08-13 00:00:00+02	\N	2	1	45	Zimmer 2 Wasser leckt 	3
+2019-08-14 00:00:00+02	\N	722	\N	\N	\N	2019-08-14 00:00:00+02	\N	2	1	45	Zählerstände Wasser ablesen	2
+2019-08-15 00:00:00+02	\N	723	\N	\N	\N	2019-08-15 00:00:00+02	\N	2	1	45	Zimmer -3- neues Sonos einrichten	3
+2019-09-12 00:00:00+02	\N	727	\N	\N	\N	2019-09-12 00:00:00+02	\N	2	1	45	Installation neues NAS	3
+2019-09-13 00:00:00+02	\N	728	\N	\N	\N	2019-09-13 00:00:00+02	\N	2	1	45	Hausmeisterbesprechung	2
+2019-09-14 00:00:00+02	\N	729	\N	\N	\N	2019-09-14 00:00:00+02	\N	2	1	45	Compressor Ausfall Wasser	3
+2019-09-16 00:00:00+02	\N	730	\N	\N	\N	2019-09-16 00:00:00+02	\N	2	1	45	Zählerstand Wohnung MAWA ablesen	2
+2019-09-17 00:00:00+02	\N	731	\N	\N	\N	2019-09-17 00:00:00+02	\N	2	1	45	Rezeptionsdrucker defekt	3
+2019-09-20 00:00:00+02	\N	732	\N	\N	\N	2019-09-20 00:00:00+02	\N	2	1	45	Koco box Kartenleser Fehler 	3
+2019-09-21 00:00:00+02	\N	733	\N	\N	\N	2019-09-21 00:00:00+02	\N	2	1	45	Rezeptdruck geht nicht mehr	3
+2019-09-23 00:00:00+02	\N	734	\N	\N	\N	2019-09-23 00:00:00+02	\N	2	1	45	Stromausfall Keller 	3
+2019-09-24 00:00:00+02	\N	735	\N	\N	\N	2019-09-24 00:00:00+02	\N	2	1	45	Dalkiran Auszug 	2
+2019-09-25 00:00:00+02	\N	736	\N	\N	\N	2019-09-25 00:00:00+02	\N	2	1	45	Besprechung Hausmeister	2
+2019-09-29 00:00:00+02	\N	738	\N	\N	\N	2019-09-29 00:00:00+02	\N	2	1	45	Wohnungsübergabe Laura Lenz	2
+2019-10-01 00:00:00+02	\N	739	\N	\N	\N	2019-10-01 00:00:00+02	\N	2	1	45	Dalkiran Schlüsselabgabe 	2
+2019-10-02 00:00:00+02	\N	740	\N	\N	\N	2019-10-02 00:00:00+02	\N	2	1	45	Lenz Heizung defekt / startet nicht	2
+2019-10-03 00:00:00+02	\N	741	\N	\N	\N	2019-10-03 00:00:00+02	\N	2	1	45	NAS defekte festplatte	3
+2019-10-04 00:00:00+02	\N	742	\N	\N	\N	2019-10-04 00:00:00+02	\N	2	1	45	Kartenlesegerät neue SMC freischalten	3
+2019-10-05 00:00:00+02	\N	743	\N	\N	\N	2019-10-05 00:00:00+02	\N	2	1	45	Frau Göbbels windows für KZV Programm als virtuelle Maschine installieren	3
+2019-10-06 00:00:00+02	\N	744	\N	\N	\N	2019-10-06 00:00:00+02	\N	2	1	45	Fax empfang und Sende zu Mundart auf e-mail umgestellt.	3
+2019-09-27 00:00:00+02	\N	745	\N	\N	\N	2019-09-27 00:00:00+02	\N	2	1	280	Fortbildung Joanna in frankfurt 	3
+2019-09-29 00:00:00+02	\N	746	\N	\N	\N	2019-09-29 00:00:00+02	\N	2	1	320	Rückfahrt aus Fortbildung Frankfurt	3
+2019-09-26 00:00:00+02	\N	737	\N	\N	\N	2019-09-26 00:00:00+02	\N	2	1	45	Wohnungsübergabe Dalkiran	2
+2019-10-09 00:00:00+02	\N	747	\N	\N	\N	2019-10-09 00:00:00+02	\N	2	1	65	Vortrag Praxis 2030 bei der Apobank in Duisburg	3
+2019-11-23 00:00:00+01	\N	768	\N	\N	\N	2019-11-23 00:00:00+01	\N	2	1	65	Installation neue Videoüberwachung Keller	3
+2019-10-16 00:00:00+02	\N	750	\N	\N	\N	2019-10-16 00:00:00+02	\N	2	1	65	Stuhl nummer -2- Fussteuerung defekt	3
+2019-11-28 00:00:00+01	\N	769	\N	\N	\N	2019-11-28 00:00:00+01	\N	2	1	65	defekt in Weihnachtsbeleuchtung	3
+2019-10-23 00:00:00+02	\N	753	\N	\N	\N	2019-10-23 00:00:00+02	\N	2	1	65	Bezirkschornsteinfeger Feuerstättenschau	2
+2019-11-30 00:00:00+01	\N	770	\N	\N	\N	2019-11-30 00:00:00+01	\N	2	1	65	Gier Heiztherem Umbau Schrank gemäss Anforderung Berzirjkschornsteinfeger besprechen 	2
+2019-10-24 00:00:00+02	\N	754	\N	\N	\N	2019-10-24 00:00:00+02	\N	2	1	65	Zimmer -3- Stuhl ohne Funktion sowie Gestank 	3
+2019-10-29 00:00:00+01	\N	755	\N	\N	\N	2019-10-29 00:00:00+01	\N	2	1	65	Zimmer -2- defekt Ansaugen	3
+2019-11-01 00:00:00+01	\N	756	\N	\N	\N	2019-11-01 00:00:00+01	\N	2	1	65	Van Asche Termin	2
+2019-11-02 00:00:00+01	\N	757	\N	\N	\N	2019-11-02 00:00:00+01	\N	2	1	65	Heizungverkleidung Frau Gier 	2
+2019-11-05 00:00:00+01	\N	758	\N	\N	\N	2019-11-05 00:00:00+01	\N	2	1	65	Zeitumstellug talking clock in Rezeption	3
+2019-11-07 00:00:00+01	\N	759	\N	\N	\N	2019-11-07 00:00:00+01	\N	2	1	65	Unterlagen für Mitarbeiter KZV erstellen	3
+2019-12-02 00:00:00+01	\N	771	\N	\N	\N	2019-12-02 00:00:00+01	\N	2	1	65	Kompressor Überbrückung ausgefallen 	3
+2019-12-04 00:00:00+01	\N	772	\N	\N	\N	2019-12-04 00:00:00+01	\N	2	1	65	Zimmer 4 Wasser geht nicht	3
+2019-11-10 00:00:00+01	\N	762	\N	\N	\N	2019-11-10 00:00:00+01	\N	2	1	65	Treffen mit Imre Werkzeug sowie Lampe Eingang	2
+2019-10-10 00:00:00+02	\N	748	\N	\N	\N	2019-10-10 00:00:00+02	\N	2	1	45	Installation MacMini in der Praxis für den Büroarbeitsplatz No.2	3
+2019-10-15 00:00:00+02	\N	749	\N	\N	\N	2019-10-15 00:00:00+02	\N	2	1	45	SSD für Röntgen	3
+2019-10-19 00:00:00+02	\N	751	\N	\N	\N	2019-10-19 00:00:00+02	\N	2	1	45	Backup der Systeme	3
+2019-10-20 00:00:00+02	\N	752	\N	\N	\N	2019-10-20 00:00:00+02	\N	2	1	45	Hausmeistertreffen	2
+2019-11-08 00:00:00+01	\N	760	\N	\N	\N	2019-11-08 00:00:00+01	\N	2	6	94	Abgabe Unterlagen bei KZV in Düsseldorf für neue Mitarbeiter Marlies Schmidt 	3
+2019-11-09 00:00:00+01	\N	761	\N	\N	\N	2019-11-09 00:00:00+01	\N	2	7	120	Fortbildung Labor neue Materialien	3
+2019-11-12 00:00:00+01	\N	763	\N	\N	\N	2019-11-12 00:00:00+01	\N	2	1	65	iTunes für Musikwiedergabe mit SONOS einrichten	3
+2019-11-13 00:00:00+01	\N	764	\N	\N	\N	2019-11-13 00:00:00+01	\N	2	1	65	defekter Entwickler Draht!	3
+2019-12-16 00:00:00+01	\N	781	\N	\N	\N	2019-12-16 00:00:00+01	\N	2	1	65	Treffen Leuchtreklame neu 	3
+2019-11-19 00:00:00+01	\N	765	\N	\N	\N	2019-11-19 00:00:00+01	\N	2	1	65	Zimmer -5- Musik defekt	3
+2019-11-20 00:00:00+01	\N	766	\N	\N	\N	2019-11-20 00:00:00+01	\N	2	1	65	Weihnachtsdeko	3
+2019-11-22 00:00:00+01	\N	767	\N	\N	\N	2019-11-22 00:00:00+01	\N	2	1	65	Ausbeleuchtung Parkplatz ausgefallen	2
+2019-12-07 00:00:00+01	\N	773	\N	\N	\N	2019-12-07 00:00:00+01	\N	2	1	65	Kompressor rote Lampe leuchtet	3
+2019-12-09 00:00:00+01	\N	774	\N	\N	\N	2019-12-09 00:00:00+01	\N	2	1	65	Röntgen Entwickler Fehlermeldung	3
+2019-12-10 00:00:00+01	\N	775	\N	\N	\N	2019-12-10 00:00:00+01	\N	2	1	65	Röntgen Entwickler Halterung Rollenpacket defekt	3
+2019-12-11 00:00:00+01	\N	776	\N	\N	\N	2019-12-11 00:00:00+01	\N	2	1	65	Röntgen Entwickler Halterung Display zeigt "belegt"	3
+2019-12-12 00:00:00+01	\N	777	\N	\N	\N	2019-12-12 00:00:00+01	\N	2	1	65	Zimmer -2- OP Lampe hält die Position nicht	3
+2019-12-13 00:00:00+01	\N	778	\N	\N	\N	2019-12-13 00:00:00+01	\N	2	1	65	Zimmer -4- Speibecken ohne Funktion	3
+2019-12-14 00:00:00+01	\N	779	\N	\N	\N	2019-12-14 00:00:00+01	\N	2	1	65	Zimmer -2- Speibecken auch ohne Funktion	3
+2019-12-15 00:00:00+01	\N	780	\N	\N	\N	2019-12-15 00:00:00+01	\N	2	1	65	Treffen Architekt Ausbau Dach	2
+2019-12-17 00:00:00+01	\N	782	\N	\N	\N	2019-12-17 00:00:00+01	\N	2	1	65	Treffen zweiter Architekt für Dachausbau	2
+2020-01-03 00:00:00+01	\N	783	\N	\N	\N	2020-01-03 00:00:00+01	\N	2	1	65	Backup einrichten 	3
+2020-01-06 00:00:00+01	\N	784	\N	\N	\N	2020-01-06 00:00:00+01	\N	2	1	65	Ausfall Server	3
+2020-01-07 00:00:00+01	\N	785	\N	\N	\N	2020-01-07 00:00:00+01	\N	2	1	49	NAS gibt keine Antwort	3
+2020-01-13 00:00:00+01	\N	786	\N	\N	\N	2020-01-13 00:00:00+01	\N	2	1	49	Zimmer -2- Wasser leckt	3
+2020-01-14 00:00:00+01	\N	787	\N	\N	\N	2020-01-14 00:00:00+01	\N	2	1	49	Zimmer -2- OP Lampe bleibt nicht in Position	3
+2020-01-23 00:00:00+01	\N	788	\N	\N	\N	2020-01-23 00:00:00+01	\N	2	1	49	Terrasse undicht 	2
+2020-01-08 00:00:00+01	\N	789	\N	\N	\N	2020-01-08 00:00:00+01	\N	2	1	49	Server Sichheitsupdate einspielen	3
+2020-01-09 00:00:00+01	\N	790	\N	\N	\N	2020-01-09 00:00:00+01	\N	2	1	49	Ipads ohne Funktion	3
+2020-01-10 00:00:00+01	\N	791	\N	\N	\N	2020-01-10 00:00:00+01	\N	2	1	49	online Terminvergabe einrichten	3
+2020-01-12 00:00:00+01	\N	793	\N	\N	\N	2020-01-12 00:00:00+01	\N	2	1	49	online Terminvergabe einrichten	3
+2020-01-11 00:00:00+01	\N	792	\N	\N	\N	2020-01-11 00:00:00+01	\N	2	1	49	online Terminvergabe einrichten	3
+2020-01-24 00:00:00+01	\N	794	\N	\N	\N	2020-01-24 00:00:00+01	\N	2	1	49	I mac startet nicht mehr	3
+2020-01-25 00:00:00+01	\N	795	\N	\N	\N	2020-01-25 00:00:00+01	\N	2	1	49	Einrichtung online Terminvergabe Teil -1-	3
+2020-01-26 00:00:00+01	\N	796	\N	\N	\N	2020-01-26 00:00:00+01	\N	2	1	49	Einrichtung online Terminvergabe Teil -2-	3
+2020-01-27 00:00:00+01	\N	797	\N	\N	\N	2020-01-27 00:00:00+01	\N	2	1	49	Einrichtung online Terminvergabe Teil -3-	3
+2020-01-28 00:00:00+01	\N	798	\N	\N	\N	2020-01-28 00:00:00+01	\N	2	1	49	Lampe im Garagenhof defekt	2
+2020-01-29 00:00:00+01	\N	799	\N	\N	\N	2020-01-29 00:00:00+01	\N	2	1	49	Kompressor Filter getauscht	3
+2020-01-31 00:00:00+01	\N	800	\N	\N	\N	2020-01-31 00:00:00+01	\N	2	1	49	Imac Büro Festplatte kaputt	3
+2020-02-05 00:00:00+01	\N	822	\N	\N	\N	2020-03-04 00:00:00+01	\N	2	1	49	Fussanlasser zimmer -4- Regelung Geschwindigkeit defekt	3
+2020-01-31 00:00:00+01	\N	801	\N	\N	\N	2020-01-31 00:00:00+01	\N	2	1	35	Defekten iMac nach Gravis Duisburg bebracht	3
+2020-02-05 00:00:00+01	\N	805	\N	\N	\N	2020-02-05 00:00:00+01	\N	2	1	49	Defekten Imac von Gravis wieder abgeholt	3
+2020-02-01 00:00:00+01	\N	802	\N	\N	\N	2020-02-01 00:00:00+01	\N	2	1	49	Zimmer -2- Wasser aus Stuhl 	3
+2020-02-02 00:00:00+01	\N	803	\N	\N	\N	2020-02-02 00:00:00+01	\N	2	1	49	Zimmer -4- Stuhl lässt sich nicht mehr herunterfahren	3
+2020-02-03 00:00:00+01	\N	804	\N	\N	\N	2020-02-03 00:00:00+01	\N	2	1	49	Datensicherung 2019 vorbereitet.	3
+2020-02-07 00:00:00+01	\N	807	\N	\N	\N	2020-02-07 00:00:00+01	\N	2	1	49	Zimmer -4- Stuhl fährt nicht herunter	3
+2020-02-10 00:00:00+01	\N	808	\N	\N	\N	2020-02-10 00:00:00+01	\N	2	1	49	Datensicherung RöntgenRechner	3
+2020-02-11 00:00:00+01	\N	809	\N	\N	\N	2020-02-11 00:00:00+01	\N	2	1	49	End of life Windows -7- Röntgen	3
+2020-02-14 00:00:00+01	\N	811	\N	\N	\N	2020-02-14 00:00:00+01	\N	2	1	49	Maus defekt MacMini Röntgen	3
+2020-02-17 00:00:00+01	\N	812	\N	\N	\N	2020-02-17 00:00:00+01	\N	2	1	49	Stuhle Zimmer -2- Wasseraustritt bei der Wassererwärmung	3
+2020-02-18 00:00:00+01	\N	813	\N	\N	\N	2020-02-18 00:00:00+01	\N	2	1	49	Stuhle Zimmer -2- Neue Schläuche eingebaut	3
+2020-02-19 00:00:00+01	\N	814	\N	\N	\N	2020-02-19 00:00:00+01	\N	2	1	49	Treffen Architekt Dachausbau	2
+2020-02-24 00:00:00+01	\N	815	\N	\N	\N	2020-02-24 00:00:00+01	\N	2	1	49	Defekt Computer Zimmer -4-	3
+2020-02-25 00:00:00+01	\N	816	\N	\N	\N	2020-02-25 00:00:00+01	\N	2	1	49	Ersatz  Computer Zimmer -4- durch Apple TV (temporär)	3
+2020-02-26 00:00:00+01	\N	817	\N	\N	\N	2020-02-26 00:00:00+01	\N	2	1	49	Scannfunktion an der Rezeption mit dem alten HP Drucker eingerichtet	3
+2020-02-27 00:00:00+01	\N	818	\N	\N	\N	2020-02-27 00:00:00+01	\N	2	1	49	Tastatur Röntgenraum Computer defekt	3
+2020-02-28 00:00:00+01	\N	819	\N	\N	\N	2020-02-28 00:00:00+01	\N	2	1	49	Laura Lenz. Heizung auf Störung	2
+2020-02-03 00:00:00+01	\N	820	\N	\N	\N	2020-03-02 00:00:00+01	\N	2	1	49	Fussanlasser Zi-3- defekt	3
+2020-02-04 00:00:00+01	\N	821	\N	\N	\N	2020-03-03 00:00:00+01	\N	2	1	49	Wasserschaden Decke Zimmer-2- von Terrasse 	2
+2020-02-06 00:00:00+01	\N	823	\N	\N	\N	2020-03-05 00:00:00+01	\N	2	1	49	Installation Gigaset Telefon Rezeption	3
+2020-03-09 00:00:00+01	\N	824	\N	\N	\N	2020-03-09 00:00:00+01	\N	2	1	49	Zimmer -4- Raspi	3
+2020-03-10 00:00:00+01	\N	825	\N	\N	\N	2020-03-10 00:00:00+01	\N	2	1	49	Wasserschaden Keller 212 2OG rechts	2
+2020-02-03 04:00:00+01	\N	806	\N	\N	\N	2020-02-03 00:00:00+01	\N	2	1	49	Zimmer -4- Stuhl lässt sich nicht mehr herunterfahren	3
+2020-03-11 00:00:00+01	\N	826	\N	\N	\N	2020-03-11 00:00:00+01	\N	2	1	49	Ortstermin Wasserschaden Keller 212 2OG rechts mit Handwerker 	2
+2020-03-12 00:00:00+01	\N	827	\N	\N	\N	2020-03-12 00:00:00+01	\N	2	1	49	Ortstermin Wasserschaden Keller 212 2OG rechts mit Versicherung 	2
+2020-03-13 00:00:00+01	\N	828	\N	\N	\N	2020-03-13 00:00:00+01	\N	2	1	49	Wasserschaden Zimmer -2- Hausmeistertermin 	2
+2020-03-16 00:00:00+01	\N	829	\N	\N	\N	2020-03-16 00:00:00+01	\N	2	1	49	Raspi zimmer -1-	3
+2020-03-17 00:00:00+01	\N	830	\N	\N	\N	2020-03-17 00:00:00+01	\N	2	1	49	Raspi zimmer -4-	3
+2020-03-18 00:00:00+01	\N	831	\N	\N	\N	2020-03-18 00:00:00+01	\N	2	1	49	Defekte Tastatur Rezeption sowie Telefonweiterleitu g	3
+2020-03-19 00:00:00+01	\N	832	\N	\N	\N	2020-03-19 00:00:00+01	\N	2	1	49	Aussschild Praxis anbringen 	3
+2020-03-20 00:00:00+01	\N	833	\N	\N	\N	2020-03-20 00:00:00+01	\N	2	1	49	Terrasse Planken hochnehmen suche Wasserschaden	2
+2020-03-21 00:00:00+01	\N	834	\N	\N	\N	2020-03-21 00:00:00+01	\N	2	1	49	Terrasse Planken hochnehmen suche Wasserschaden teil -2-	2
+2020-03-22 00:00:00+01	\N	835	\N	\N	\N	2020-03-22 00:00:00+01	\N	2	1	49	Terrasse Treffen Stürmer um die Ursache Wasserschaden zu finden	2
+2020-03-23 00:00:00+01	\N	836	\N	\N	\N	2020-03-23 00:00:00+01	\N	2	1	49	Terrasse planken wieder befestigen 	2
+2020-02-12 04:00:00+01	\N	810	\N	\N	\N	2020-02-12 00:00:00+01	\N	2	1	49	End of life Windows -7- Röntgen	3
+2020-03-24 00:00:00+01	\N	837	\N	\N	\N	2020-03-24 00:00:00+01	\N	2	1	49	TerrasseTrennwand wieder aufbauen	2
+2020-03-25 00:00:00+01	\N	838	\N	\N	\N	2020-03-25 00:00:00+01	\N	2	1	49	Terrasse mit hochdruckreihige reinigen	2
+2020-04-01 00:00:00+02	\N	839	\N	\N	\N	2020-04-01 00:00:00+02	\N	2	1	49	Neue Software installieren	3
+2020-04-02 00:00:00+02	\N	840	\N	\N	\N	2020-04-02 00:00:00+02	\N	2	1	49	Zimmer-1- Spritze Bahandlerseite defekt	3
+2020-04-05 00:00:00+02	\N	841	\N	\N	\N	2020-04-05 00:00:00+02	\N	2	1	49	Zimmer-2- Membran Absaugung getauscht	3
+2020-04-06 00:00:00+02	\N	842	\N	\N	\N	2020-04-06 00:00:00+02	\N	2	1	49	Zimmer-3- Behandlungslampe lose	3
+2020-04-07 00:00:00+02	\N	843	\N	\N	\N	2020-04-07 00:00:00+02	\N	2	1	49	Frau Gier Spülmaschine läuft nicht ab	2
+2020-04-21 00:00:00+02	\N	844	\N	\N	\N	2020-04-21 00:00:00+02	\N	2	1	49	Laura Lenz Corona 	2
+2020-04-24 00:00:00+02	\N	845	\N	\N	\N	2020-04-24 00:00:00+02	\N	2	1	49	Zimmer -2- OP Lampe	3
+2020-04-27 00:00:00+02	\N	846	\N	\N	\N	2020-04-27 00:00:00+02	\N	2	1	49	Zimmer -1- RASPI 	3
+2020-04-29 00:00:00+02	\N	847	\N	\N	\N	2020-04-29 00:00:00+02	\N	2	1	49	Rezeption DYNO XL	3
+2020-05-05 00:00:00+02	\N	849	\N	\N	\N	2020-05-05 00:00:00+02	\N	2	1	49	Zimmer -2- Wasserschaden Decke	2
+2020-05-07 00:00:00+02	\N	850	\N	\N	\N	2020-05-07 00:00:00+02	\N	2	1	49	Treffen Architekten Umbau	2
+2020-05-04 00:00:00+02	\N	851	\N	\N	\N	2020-05-04 00:00:00+02	\N	2	1	49	Sonnberger Gutachter Trffena alte Praxis	3
+2020-05-03 00:00:00+02	\N	848	\N	\N	\N	2020-05-03 00:00:00+02	\N	2	1	49	Zimmer -4- Absaugung defekt	3
+2020-05-12 00:00:00+02	\N	852	\N	\N	\N	2020-05-12 00:00:00+02	\N	2	1	49	Laura Lenz 210 2 OG	2
+2020-05-15 00:00:00+02	\N	853	\N	\N	\N	2020-05-15 00:00:00+02	\N	2	1	49	Hausmeister Bepflanzung vorne	2
+2020-05-16 00:00:00+02	\N	854	\N	\N	\N	2020-05-16 00:00:00+02	\N	2	1	49	Softwareupdate	3
+2020-05-18 00:00:00+02	\N	855	\N	\N	\N	2020-05-18 00:00:00+02	\N	2	1	49	Defekt Stuhl Zimmer-2-	3
+2020-05-21 00:00:00+02	\N	856	\N	\N	\N	2020-05-21 00:00:00+02	\N	2	1	49	Zimmer -6- Klimaanlage Problem	3
+2020-05-25 00:00:00+02	\N	857	\N	\N	\N	2020-05-25 00:00:00+02	\N	2	1	49	Zimmer -6- Klimaanlage Problem	3
+2020-05-26 00:00:00+02	\N	858	\N	\N	\N	2020-05-26 00:00:00+02	\N	2	1	49	Oberhause Werbeschild Anforderungen	2
+2020-06-01 00:00:00+02	\N	861	\N	\N	\N	2020-06-01 00:00:00+02	\N	2	1	49	Alarmanlage ausgefallen ...	3
+2020-05-28 00:00:00+02	\N	860	\N	\N	\N	2020-05-28 00:00:00+02	\N	2	1	49	Oberhause Werbeschild Anforderungen	2
+2020-05-27 00:00:00+02	\N	859	\N	\N	\N	2020-05-27 00:00:00+02	\N	2	1	49	Oberhause Werbeschild Anforderungen	2
+2020-07-16 00:00:00+02	\N	877	\N	\N	\N	2020-07-16 00:00:00+02	\N	2	1	49	Thomas Dental Wasserreduzierstück Zimmer-1- und Zimmer-2-	3
+2020-06-04 00:00:00+02	\N	862	\N	\N	\N	2020-06-04 00:00:00+02	\N	2	1	49	Zimmer -1- Absaugung defekt	3
+2020-06-06 00:00:00+02	\N	863	\N	\N	\N	2020-06-06 00:00:00+02	\N	2	1	49	Besichtigung Wohnung Lenz-1-	2
+2020-06-07 00:00:00+02	\N	864	\N	\N	\N	2020-06-07 00:00:00+02	\N	2	1	49	Besichtigung Wohnung Lenz-2-	2
+2020-06-10 00:00:00+02	\N	865	\N	\N	\N	2020-06-10 00:00:00+02	\N	2	1	49	Besichtigung Wohnung Lenz-3-	2
+2020-06-12 00:00:00+02	\N	866	\N	\N	\N	2020-06-12 00:00:00+02	\N	2	1	49	Treffen Architekt umbau Praxis	2
+2020-06-13 00:00:00+02	\N	867	\N	\N	\N	2020-06-13 00:00:00+02	\N	2	1	49	Computer Update	3
+2020-06-17 00:00:00+02	\N	868	\N	\N	\N	2020-06-17 00:00:00+02	\N	2	1	49	Besichtigung Wohnung -lenz-	2
+2020-06-20 00:00:00+02	\N	869	\N	\N	\N	2020-06-20 00:00:00+02	\N	2	1	49	Abschluss neuer Mietvertrag Wohnung 210 2og links	2
+2020-06-30 00:00:00+02	\N	870	\N	\N	\N	2020-06-30 00:00:00+02	\N	2	1	49	Wasserfallrohr Hof defekt 	2
+2020-07-01 00:00:00+02	\N	871	\N	\N	\N	2020-07-01 00:00:00+02	\N	2	1	49	KUG Liste erstellen	3
+2020-07-03 00:00:00+02	\N	872	\N	\N	\N	2020-07-03 00:00:00+02	\N	2	1	49	APO Bank Überweisung defekt	3
+2020-07-08 00:00:00+02	\N	873	\N	\N	\N	2020-07-08 00:00:00+02	\N	2	1	49	Treffen ARchtitket wieder einmal für die Zeichnungen	2
+2020-07-09 00:00:00+02	\N	874	\N	\N	\N	2020-07-09 00:00:00+02	\N	2	1	49	Fehler in Zimmer -3-	3
+2020-07-10 00:00:00+02	\N	875	\N	\N	\N	2020-07-10 00:00:00+02	\N	2	1	49	Regentonne für den Test Wasserablauf Parkplatzseite installieren.	2
+2020-07-13 00:00:00+02	\N	876	\N	\N	\N	2020-07-13 00:00:00+02	\N	2	1	49	Ausfall GEMATIK Kocobox	3
+2020-07-16 00:00:00+02	\N	878	\N	\N	\N	2020-07-16 00:00:00+02	\N	2	1	49	Zimmer -3- Stuhl fährt nicht mehr hoch	3
+2020-07-17 00:00:00+02	\N	879	\N	\N	\N	2020-07-17 00:00:00+02	\N	2	1	49	Autoklav Fehler -2- Dichtung verstärkt	3
+2020-07-22 00:00:00+02	\N	880	\N	\N	\N	2020-07-22 00:00:00+02	\N	2	1	49	Fehler zimmer -3- Stuhl lässt sich herunterfahren	3
+2020-07-23 00:00:00+02	\N	881	\N	\N	\N	2020-07-23 00:00:00+02	\N	2	1	49	Garagetor Garage -3- defekt	2
+2020-07-24 00:00:00+02	\N	882	\N	\N	\N	2020-07-24 00:00:00+02	\N	2	1	49	Turbine zimmer-1- läuft nicht (Wasseraustritt)	3
+2020-07-27 00:00:00+02	\N	883	\N	\N	\N	2020-07-27 00:00:00+02	\N	2	1	49	Treffen Hausmeister Reinigung Wohnung Frau Lenz	2
+2020-07-28 00:00:00+02	\N	884	\N	\N	\N	2020-07-28 00:00:00+02	\N	2	1	49	Müll Wohnung Frau Lenz entfernen	2
+2020-07-29 00:00:00+02	\N	885	\N	\N	\N	2020-07-29 00:00:00+02	\N	2	1	49	Keller Wohnung Lenz streichen / Wohnung Lenz streichen..	2
+2020-07-30 00:00:00+02	\N	886	\N	\N	\N	2020-07-30 00:00:00+02	\N	2	1	49	Wohnungsübergabe Frau Lenz	2
+2020-07-31 00:00:00+02	\N	887	\N	\N	\N	2020-07-31 00:00:00+02	\N	2	1	49	Wohnungsübergabe Frau Katrina Iberdemaj	2
+2020-08-04 00:00:00+02	\N	888	\N	\N	\N	2020-08-04 00:00:00+02	\N	2	1	49	Update Kartenleser COCO_Box eingespielt	3
+2020-08-05 00:00:00+02	\N	889	\N	\N	\N	2020-08-05 00:00:00+02	\N	2	1	49	Update COCO_Box eingespielt (Erster Versuch war nicht komplett)	3
+2020-08-06 00:00:00+02	\N	890	\N	\N	\N	2020-08-06 00:00:00+02	\N	2	1	49	Laserdrucker kann keine Rezepte drucken	3
+2020-08-08 00:00:00+02	\N	891	\N	\N	\N	2020-08-08 00:00:00+02	\N	2	1	49	Garage Tor defekt Mieter van Asche 	2
+2020-08-20 00:00:00+02	\N	892	\N	\N	\N	2020-08-20 00:00:00+02	\N	2	1	49	Kartenleser defekt CGM Hotline 	3
+2020-08-21 00:00:00+02	\N	893	\N	\N	\N	2020-08-21 00:00:00+02	\N	2	1	49	Kartenleser defekt CGM Hotline Jetzt zusätzlich Procedia 	3
+2020-08-22 00:00:00+02	\N	894	\N	\N	\N	2020-08-22 00:00:00+02	\N	2	1	49	Feuchtigkeit Keller	2
+2020-08-24 00:00:00+02	\N	895	\N	\N	\N	2020-08-24 00:00:00+02	\N	2	1	49	Kartenleser Mobilgerät wird nicht vom System erkannt.	3
+2020-08-25 00:00:00+02	\N	896	\N	\N	\N	2020-08-25 00:00:00+02	\N	2	1	49	RDG Gerät Sprüharm oben defekt	3
+2020-08-27 00:00:00+02	\N	897	\N	\N	\N	2020-08-27 00:00:00+02	\N	2	1	49	Zimmer 6 Pulverstrahl defekt	3
+2020-08-28 00:00:00+02	\N	898	\N	\N	\N	2020-08-28 00:00:00+02	\N	2	1	49	Zimmermann leck im Badezimmer	2
+2020-09-01 00:00:00+02	\N	899	\N	\N	\N	2020-09-01 00:00:00+02	\N	2	1	49	Wasserdruck Spritze Zi-1- zu gering	3
+2020-09-02 00:00:00+02	\N	900	\N	\N	\N	2020-09-02 00:00:00+02	\N	2	1	49	Jetzt der Luftdruck Spritze Zi-1- zu gering. Spritze komplett zerlegt. Was verstopft	3
+2020-09-07 00:00:00+02	\N	901	\N	\N	\N	2020-09-07 00:00:00+02	\N	2	1	49	Computer Frau Göbbels startet nicht	3
+2020-09-04 00:00:00+02	\N	902	\N	\N	\N	2020-09-04 00:00:00+02	\N	\N	8	285	Fortbildung Joanna für Chirurgie in BINGEN am Rhein	3
+2020-09-06 00:00:00+02	\N	903	\N	\N	\N	2020-09-06 00:00:00+02	\N	8	8	285	Fortbildung Joanna für Chirurgie in BINGEN am Rhein-zurück-	3
+2020-09-08 00:00:00+02	\N	904	\N	\N	\N	2020-09-08 00:00:00+02	\N	2	1	49	Wasserzähler 210 und 212 wurden von RWW gewechselt.	2
+2020-10-02 00:00:00+02	\N	905	\N	\N	\N	2020-10-02 00:00:00+02	\N	2	1	284	Fortbildung joanna Bingen	3
+2020-10-04 00:00:00+02	\N	906	\N	\N	\N	2020-10-04 00:00:00+02	\N	2	1	284	Fortbildung joanna Bingen (Rückfahrt)	3
+2020-09-28 00:00:00+02	\N	907	\N	\N	\N	2020-09-28 00:00:00+02	\N	2	1	49	Ausfall Heizung 210 2OG links	2
+2020-09-29 00:00:00+02	\N	908	\N	\N	\N	2020-09-29 00:00:00+02	\N	2	1	49	Handstück spritze in Zimmer -4- erneuert.	3
+2020-09-30 00:00:00+02	\N	909	\N	\N	\N	2020-09-30 00:00:00+02	\N	2	1	49	Treffen mit der Ergo Hausversichung in der Praxis 	2
+2020-10-01 00:00:00+02	\N	910	\N	\N	\N	2020-10-01 00:00:00+02	\N	2	1	49	Kartenleser ausgefallen	3
+2020-10-06 00:00:00+02	\N	911	\N	\N	\N	2020-10-06 00:00:00+02	\N	2	1	63	Architekt Treffen nächste Schritte	2
+2020-10-08 00:00:00+02	\N	912	\N	\N	\N	2020-10-08 00:00:00+02	\N	2	1	43	Zimmer -6- EMS Gerät Schlauch defekt	3
+2020-10-09 00:00:00+02	\N	913	\N	\N	\N	2020-10-09 00:00:00+02	\N	2	1	43	Beleuchtung Eingang 210 defekt Werbebeleuchtung mit Schaltuhr einstellen	2
+2020-10-11 00:00:00+02	\N	914	\N	\N	\N	2020-10-11 00:00:00+02	\N	2	1	43	Filme in den Behandlungszimmern aktualisiert. Dabei festgestellt, dass Zi-4- defekt ist. Neuer Monitor bestellt.	3
+2020-10-27 00:00:00+01	\N	915	\N	\N	\N	2020-10-27 00:00:00+01	\N	2	1	43	Lampe Zi-1- einstellet	3
+2020-10-28 00:00:00+01	\N	916	\N	\N	\N	2020-10-28 00:00:00+01	\N	2	1	43	Heizung 2OG 210 links geht nicht richtig	2
+2020-10-29 00:00:00+01	\N	917	\N	\N	\N	2020-10-29 00:00:00+01	\N	2	1	43	OP Lampe ZI-2- leuchtet schwach.	3
+2020-10-30 00:00:00+01	\N	918	\N	\N	\N	2020-10-30 00:00:00+01	\N	2	1	43	Garagentor Einbau 	2
+2020-11-16 00:00:00+01	\N	925	\N	\N	\N	2020-11-16 00:00:00+01	\N	2	1	43	Defekter Kartenleser für KZV Abrechnung nach Systemupdate Frau Göbbels	3
+2020-11-17 00:00:00+01	\N	926	\N	\N	\N	2020-11-17 00:00:00+01	\N	2	1	43	Vorführung CareStream in der Praxis	3
+2020-11-06 00:00:00+01	\N	919	\N	\N	\N	2020-11-06 00:00:00+01	\N	9	9	220	Fahrt zu orangedental DVT Information Dortmund	3
+2020-11-18 00:00:00+01	\N	927	\N	\N	\N	2020-11-18 00:00:00+01	\N	2	1	43	Verhandlung Cooperation mit Prextron DVT in der Praxis	3
+2020-11-07 00:00:00+01	\N	920	\N	\N	\N	2020-11-07 00:00:00+01	\N	2	1	43	Rechner Frau Göbbels aus Mojave aktualisiert	3
+2020-11-10 00:00:00+01	\N	921	\N	\N	\N	2020-11-10 00:00:00+01	\N	2	1	43	Umbau Garage -1- nach Toreinbau Anpassung der Breite	2
+2020-11-11 00:00:00+01	\N	922	\N	\N	\N	2020-11-11 00:00:00+01	\N	2	1	43	Umbau Garage -2- nach  Nivellierung Boden für korrekte Ausrichtung	2
+2020-11-12 00:00:00+01	\N	923	\N	\N	\N	2020-11-12 00:00:00+01	\N	2	1	43	Stromausfall Praxis defekter Schleifer	3
+2020-11-13 00:00:00+01	\N	924	\N	\N	\N	2020-11-13 00:00:00+01	\N	2	1	628	DVT Morita Vorführung	3
+2020-11-19 00:00:00+01	\N	928	\N	\N	\N	2020-11-19 00:00:00+01	\N	2	1	43	Garage -1- Tor öffnet nicht	2
+2020-11-23 00:00:00+01	\N	929	\N	\N	\N	2020-11-23 00:00:00+01	\N	2	1	43	Kartenleser Abrechnung funktioniert nach update auf Mojave nicht mehr Telefonat mit KEMPER KZV. Kein Ergebnis	3
+2020-11-24 00:00:00+01	\N	930	\N	\N	\N	2020-11-24 00:00:00+01	\N	2	1	43	-versuch-2- mit ZOOM Sitzung - Kartenleser Abrechnung funktioniert nach update auf Mojave nicht mehr Telefonat mit KEMPER KZV. Kein Ergebnis	3
+2020-12-02 00:00:00+01	\N	931	\N	\N	\N	2020-12-02 00:00:00+01	\N	2	1	43	Stuhl zimmer -4- absaugen defekt	3
+2020-12-03 00:00:00+01	\N	932	\N	\N	\N	2020-12-03 00:00:00+01	\N	2	1	43	Stuhl zimmer -2- lampe arritiert nicht	3
+2020-12-07 00:00:00+01	\N	933	\N	\N	\N	2020-12-07 00:00:00+01	\N	2	1	43	Verbindungsabbruch Rezeption und Abrrechnungsrechner. Patch getauscht	3
+2020-12-08 00:00:00+01	\N	934	\N	\N	\N	2020-12-08 00:00:00+01	\N	2	1	43	Verbindungsabbruch Rezeption und Abrrechnungsrechner. Kabel Rechner erneuert	3
+2020-12-09 00:00:00+01	\N	935	\N	\N	\N	2020-12-09 00:00:00+01	\N	2	1	43	Verbindungsabbruch Rezeption und Abrrechnungsrechner. Switches neu gestartet Auf Werkseinstellungen	3
+2020-12-10 00:00:00+01	\N	936	\N	\N	\N	2020-12-10 00:00:00+01	\N	2	1	43	Verbindungsabbruch Rezeption und Abrrechnungsrechner. neue Kabel an den Switches	3
+2020-12-11 00:00:00+01	\N	937	\N	\N	\N	2020-12-11 00:00:00+01	\N	2	1	43	Verbindungsabbruch Rezeption und Abrrechnungsrechner.switch getauscht	3
+2020-12-14 00:00:00+01	\N	938	\N	\N	\N	2020-12-14 00:00:00+01	\N	2	1	43	Suche Verbindungsprobleme Rezeption & Abrechnung	3
+2020-12-21 00:00:00+01	\N	942	\N	\N	\N	2020-12-21 00:00:00+01	\N	2	1	43	Update Procedia eingespielt.	3
+2020-12-22 00:00:00+01	\N	943	\N	\N	\N	2020-12-22 00:00:00+01	\N	2	1	43	Update Procedia eingespielt.	3
+2020-12-23 00:00:00+01	\N	944	\N	\N	\N	2020-12-23 00:00:00+01	\N	2	1	43	Rezeption Kartenleser ohne Funktion	3
+2021-01-28 00:00:00+01	\N	965	\N	\N	\N	2021-01-28 00:00:00+01	\N	2	1	43	Waschraum 212 neue Installation für Waschmaschine	2
+2020-12-28 00:00:00+01	\N	945	\N	\N	\N	2020-12-28 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2020-12-15 00:00:00+01	\N	939	\N	\N	\N	2020-12-15 00:00:00+01	\N	2	1	43	Suche Verbindungsprobleme Rezeption & Abrechnung	3
+2020-12-16 00:00:00+01	\N	940	\N	\N	\N	2020-12-16 00:00:00+01	\N	2	1	43	Suche Verbindungsprobleme Rezeption & Abrechnung	3
+2020-12-17 00:00:00+01	\N	941	\N	\N	\N	2020-12-17 00:00:00+01	\N	2	1	43	Suche Verbindungsprobleme Rezeption & Abrechnung	3
+2020-12-29 00:00:00+01	\N	946	\N	\N	\N	2020-12-29 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2020-12-30 00:00:00+01	\N	947	\N	\N	\N	2020-12-30 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2020-12-31 00:00:00+01	\N	948	\N	\N	\N	2020-12-31 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2021-01-02 00:00:00+01	\N	949	\N	\N	\N	2021-01-02 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2021-01-03 00:00:00+01	\N	950	\N	\N	\N	2021-01-03 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2021-01-04 00:00:00+01	\N	951	\N	\N	\N	2021-01-04 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2021-01-05 00:00:00+01	\N	952	\N	\N	\N	2021-01-05 00:00:00+01	\N	2	1	43	Umbau röntgen	3
+2021-01-06 00:00:00+01	\N	953	\N	\N	\N	2021-01-06 00:00:00+01	\N	2	1	43	Umbau röntgen	2
+2021-01-07 00:00:00+01	\N	954	\N	\N	\N	2021-01-07 00:00:00+01	\N	2	1	43	Rezeptionrechner auf neuen Stand Ifixt SSD plus mehr RAM	3
+2021-01-08 00:00:00+01	\N	955	\N	\N	\N	2021-01-08 00:00:00+01	\N	2	1	43	Röntgenrechner neue drahtlose Tastatur installieren	3
+2021-01-11 00:00:00+01	\N	956	\N	\N	\N	2021-01-11 00:00:00+01	\N	2	1	43	Neue DECT Telefon von AVM installieren	3
+2021-01-12 00:00:00+01	\N	957	\N	\N	\N	2021-01-12 00:00:00+01	\N	2	1	43	Kleinbildscanner DÜRR installieren	3
+2021-01-15 00:00:00+01	\N	958	\N	\N	\N	2021-01-15 00:00:00+01	\N	2	1	43	Rückwand für Tisch der Rechner umbauen neues HDMI Kabel in der Wand ziehen	3
+2021-01-18 00:00:00+01	\N	959	\N	\N	\N	2021-01-18 00:00:00+01	\N	2	1	43	Abflussrohr 210 verstopft.	2
+2021-01-19 00:00:00+01	\N	960	\N	\N	\N	2021-01-19 00:00:00+01	\N	2	1	43	Abflussrohr 210 verstopft.	2
+2021-01-20 00:00:00+01	\N	961	\N	\N	\N	2021-01-20 00:00:00+01	\N	2	1	43	Röntgen neuer Monitor installiert	3
+2021-01-25 00:00:00+01	\N	962	\N	\N	\N	2021-01-25 00:00:00+01	\N	2	1	43	Serverprobleme	3
+2021-01-26 00:00:00+01	\N	963	\N	\N	\N	2021-01-26 00:00:00+01	\N	2	1	43	Hr. Hein Kündigung der Wohnung 	2
+2021-01-27 00:00:00+01	\N	964	\N	\N	\N	2021-01-27 00:00:00+01	\N	2	1	43	Waschraum 210 neue Installation für Waschmaschine	2
+2021-02-08 00:00:00+01	\N	966	\N	\N	\N	2021-02-08 00:00:00+01	\N	2	1	43	Zimmer -4- Stuhl Hydraulikflüssigkeit	3
+2021-02-09 04:00:00+01	\N	967	\N	\N	\N	2021-02-09 00:00:00+01	\N	2	1	43	Zimmer -4- Stuhl Hydraulikflüssigkeit	3
+2021-02-14 00:00:00+01	\N	969	\N	\N	\N	2021-02-14 00:00:00+01	\N	2	1	43	Server neu aufgesetzt	3
+2021-02-13 00:00:00+01	\N	970	\N	\N	\N	2021-02-13 00:00:00+01	\N	2	1	665	Fahrt nach Hannover neuer Server original überspielt	3
+2021-02-15 00:00:00+01	\N	971	\N	\N	\N	2021-02-15 00:00:00+01	\N	2	1	256	fahrt zu zmH in Pulheim für Ersatzschlauch mini Röntgen Simona.	3
+2021-02-16 00:00:00+01	\N	972	\N	\N	\N	2021-02-16 00:00:00+01	\N	2	1	43	Wohnugsbesichtigung 212 2OG rechts	2
+2021-02-12 00:00:00+01	\N	968	\N	\N	\N	2021-02-12 00:00:00+01	\N	2	1	43	Datensicherung server. Reparatur Miele Dampfgerät	3
+2021-02-17 00:00:00+01	\N	973	\N	\N	\N	2021-02-17 00:00:00+01	\N	2	1	43	Unterzeichnung Mietvertrag 212 2 OGrechts	2
+2021-02-18 00:00:00+01	\N	974	\N	\N	\N	2021-02-18 00:00:00+01	\N	2	1	43	Morita DVT SChulung Rössler ZOOM	3
+2021-02-19 00:00:00+01	\N	975	\N	\N	\N	2021-02-19 00:00:00+01	\N	2	1	43	Server Problem Lösche SChloms Procedia	3
+2016-10-03 04:00:00+02	\N	321	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-10-03 04:00:00+02	\N	322	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-10-03 04:00:00+02	\N	323	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-10-03 04:00:00+02	\N	324	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-10-03 04:00:00+02	\N	325	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-10-03 04:00:00+02	\N	327	\N	\N	\N	2016-10-03 00:00:00+02	\N	1	2	49	Fliethmann Besprechung 	3
+2016-09-30 04:00:00+02	\N	328	\N	\N	\N	2016-09-30 00:00:00+02	\N	\N	1	49	Petrawitz Interessentin	3
+2017-04-26 00:00:00+02	\N	384	\N	\N	\N	2017-04-26 00:00:00+02	\N	1	1	49	Besichtigungstermin Wohnung EG 212	3
+2018-08-01 04:00:00+02	\N	553	\N	\N	\N	2018-08-01 00:00:00+02	\N	2	1	45	HP Drucker Rezeption neuen Druckkopf installieren	3
+2018-08-01 04:00:00+02	\N	554	\N	\N	\N	2018-08-01 00:00:00+02	\N	2	1	45	van Asche Wasserschäden beseitigen Besprechung vorgehen und Kosten	3
+2021-02-26 00:00:00+01	\N	976	\N	\N	\N	2021-02-26 00:00:00+01	\N	2	1	43	Server Probleme	3
+2021-05-12 00:00:00+02	\N	1002	\N	\N	\N	2021-05-12 00:00:00+02	\N	2	1	43	Zimmer -4- Stuhl Schalter geht nicht	3
+2021-02-27 00:00:00+01	\N	977	\N	\N	\N	2021-02-27 00:00:00+01	\N	2	1	43	Wohnungsübergabe Hein	2
+2021-02-28 00:00:00+01	\N	978	\N	\N	\N	2021-02-28 00:00:00+01	\N	2	1	43	Wohnungsübergabe neuer Mieter Wohnung "Zander"	2
+2021-03-01 00:00:00+01	\N	979	\N	\N	\N	2021-03-01 00:00:00+01	\N	2	1	43	Installation neue Lampe Zimmer-2- Teil1	3
+2021-03-02 00:00:00+01	\N	980	\N	\N	\N	2021-03-02 00:00:00+01	\N	2	1	43	Installation neue Lampe Zimmer-2- Teil2	3
+2021-03-03 00:00:00+01	\N	981	\N	\N	\N	2021-03-03 00:00:00+01	\N	2	1	43	Installation neue Lampe Zimmer-2- Teil3	3
+2021-03-04 00:00:00+01	\N	982	\N	\N	\N	2021-03-04 00:00:00+01	\N	2	1	43	chirurgische Motor  Zimmer-2- kein Wasser	3
+2021-03-05 00:00:00+01	\N	983	\N	\N	\N	2021-03-05 00:00:00+01	\N	2	1	43	Kündigung Mieter 212 2OG links dreiZimmer	2
+2021-03-06 00:00:00+01	\N	984	\N	\N	\N	2021-03-06 00:00:00+01	\N	2	1	43	Besichtigung 212 2OG links drei Zimmer nach Ebay Anzeige	2
+2021-03-07 00:00:00+01	\N	985	\N	\N	\N	2021-03-07 00:00:00+01	\N	2	1	43	Versuch Verkauf CEREC nach Ebay anzeige Treffen mit Interessent vor Ort	3
+2021-03-08 00:00:00+01	\N	986	\N	\N	\N	2021-03-08 00:00:00+01	\N	2	1	43	Installation INSTANT ON ARUBA von HP WLAN für Praxis	3
+2021-05-15 00:00:00+02	\N	1003	\N	\N	\N	2021-05-15 00:00:00+02	\N	2	1	43	Besichtigung 212 2 OG links	2
+2021-04-13 00:00:00+02	\N	988	\N	\N	\N	2021-04-13 00:00:00+02	\N	2	1	43	212 1OG links Geschirrspülmaschine	2
+2021-04-14 00:00:00+02	\N	989	\N	\N	\N	2021-04-14 00:00:00+02	\N	2	1	43	212 1OG rechts Terrasse Geländer defekt	2
+2021-04-15 00:00:00+02	\N	990	\N	\N	\N	2021-04-15 00:00:00+02	\N	2	1	43	Praxis Röntgenbild DVT für Patienten und Uniklinik erstellen	3
+2021-04-12 00:00:00+02	\N	987	\N	\N	\N	2021-04-12 00:00:00+02	\N	\N	1	43	DECT Telefon defekt	3
+2021-04-16 00:00:00+02	\N	991	\N	\N	\N	2021-04-16 00:00:00+02	\N	2	1	43	Roller weggebraucht vom Grundstück wild abgestellt	2
+2021-04-19 00:00:00+02	\N	992	\N	\N	\N	2021-04-19 00:00:00+02	\N	2	1	43	Fussschalter Zi-2- und-4- ohne Drehfunktion	3
+2021-04-20 00:00:00+02	\N	993	\N	\N	\N	2021-04-20 00:00:00+02	\N	2	1	43	Neues Telefongerät Gigaset DX800A installiert.	3
+2021-04-26 00:00:00+02	\N	994	\N	\N	\N	2021-04-26 00:00:00+02	\N	2	1	43	Kartenleser Rezeption keine Internetverbdinung 	3
+2021-04-27 00:00:00+02	\N	995	\N	\N	\N	2021-04-27 00:00:00+02	\N	2	1	43	Zimmer -4- Drehzahl Fussschalter falsch	3
+2021-04-28 00:00:00+02	\N	996	\N	\N	\N	2021-04-28 00:00:00+02	\N	2	1	43	Zimmer -2- Drehzahl Fussschalter falsch	3
+2021-04-29 00:00:00+02	\N	997	\N	\N	\N	2021-04-29 00:00:00+02	\N	2	1	43	Mülltonnen 212 zu voll	2
+2021-04-30 00:00:00+02	\N	998	\N	\N	\N	2021-04-30 00:00:00+02	\N	2	1	43	Abbrechnung Göbbles USB-Kartenleser Update Termin mit KZV 13:00	3
+2021-05-04 00:00:00+02	\N	999	\N	\N	\N	2021-05-04 00:00:00+02	\N	2	1	43	mobiles Headset geht nicht	3
+2021-05-05 00:00:00+02	\N	1000	\N	\N	\N	2021-05-05 00:00:00+02	\N	2	1	43	Müll 212 WhatsApp geschickt...	2
+2021-05-06 00:00:00+02	\N	1001	\N	\N	\N	2021-05-06 00:00:00+02	\N	2	1	43	Treffen DBVEK exklusiv privat Patienten in der Praxis 	3
+2021-05-16 00:00:00+02	\N	1004	\N	\N	\N	2021-05-16 00:00:00+02	\N	2	1	43	Besichtigung 212 2 OG links	2
+2021-05-17 00:00:00+02	\N	1005	\N	\N	\N	2021-05-17 00:00:00+02	\N	2	1	43	Neuer Mietvertrag unterschrieben 212 2OGlinks	2
+2021-05-18 00:00:00+02	\N	1006	\N	\N	\N	2021-05-18 00:00:00+02	\N	2	1	43	Konstanzprüfung Röntgen	3
+2021-05-19 00:00:00+02	\N	1007	\N	\N	\N	2021-05-19 00:00:00+02	\N	2	1	43	Abrechnung Kartenleser OHNE Verbindung...	3
+2021-05-20 00:00:00+02	\N	1008	\N	\N	\N	2021-05-20 00:00:00+02	\N	2	1	43	212 1 OG links Problem Hund Treppe	2
+2021-05-24 00:00:00+02	\N	1009	\N	\N	\N	2021-05-24 00:00:00+02	\N	2	1	43	212 1 OG rechts Spülmaschine verstopft	2
+2021-05-25 00:00:00+02	\N	1010	\N	\N	\N	2021-05-25 00:00:00+02	\N	2	1	43	212 2 OG links Mieterwechsel 	2
+2021-05-26 00:00:00+02	\N	1011	\N	\N	\N	2021-05-26 00:00:00+02	\N	2	1	43	Zimmer -2- Mac mini kein Bild	3
+2021-05-27 00:00:00+02	\N	1012	\N	\N	\N	2021-05-27 00:00:00+02	\N	2	1	43	Zimmer -2- Mac mini kein Bild 2ter versuch der Rep	3
+2021-05-31 00:00:00+02	\N	1013	\N	\N	\N	2021-05-31 00:00:00+02	\N	2	1	43	Zimmer -2- Raspi eingebaut aber Stecker defekt	3
+2021-05-23 00:00:00+02	\N	1014	\N	\N	\N	2021-05-23 00:00:00+02	\N	2	1	43	Zimmer -3- Fussanlasser defekt 	3
+2021-06-01 00:00:00+02	\N	1015	\N	\N	\N	2021-06-01 00:00:00+02	\N	2	1	43	Zimmer -4- Wasserdruck schwankt...	3
+2021-06-15 00:00:00+02	\N	1016	\N	\N	\N	2021-06-15 00:00:00+02	\N	\N	1	43	iPad keine Verbindung	3
+2021-06-18 00:00:00+02	\N	1017	\N	\N	\N	2021-06-18 00:00:00+02	\N	\N	1	43	van Asche Treffen Problem Mietzahlung	2
+2021-06-20 00:00:00+02	\N	1018	\N	\N	\N	2021-06-20 00:00:00+02	\N	\N	1	43	Feuchtigkeit Keller Praxis (Wand)	2
+2021-06-23 00:00:00+02	\N	1019	\N	\N	\N	2021-06-23 00:00:00+02	\N	\N	1	43	MVZ Verkauf Treffen -1-	3
+2021-06-24 00:00:00+02	\N	1020	\N	\N	\N	2021-06-24 00:00:00+02	\N	\N	1	43	MVZ Verkauf Treffen -2-	3
+2021-07-01 00:00:00+02	\N	1025	\N	\N	\N	2021-07-01 00:00:00+02	\N	\N	1	43	Besichtigung EVO Problem Stromlast 210	2
+2021-07-06 00:00:00+02	\N	1026	\N	\N	\N	2021-07-06 00:00:00+02	\N	\N	1	43	Installation RöntgenRechner neue Software	3
+2021-07-08 00:00:00+02	\N	1027	\N	\N	\N	2021-07-08 00:00:00+02	\N	\N	1	43	van Assche Satellitenempfang weg 	2
+2021-06-16 00:00:00+02	\N	1028	\N	\N	\N	2021-06-16 00:00:00+02	\N	\N	1	43	MAWA Schlüsselübergabe Mängel aufnehmen	2
+2021-07-30 00:00:00+02	\N	1029	\N	\N	\N	2021-07-30 00:00:00+02	\N	\N	1	43	Mülltonne Problem	2
+2021-07-31 00:00:00+02	\N	1030	\N	\N	\N	2021-07-31 00:00:00+02	\N	\N	1	43	Export aus Deixel geht nicht	3
+2021-08-02 00:00:00+02	\N	1031	\N	\N	\N	2021-08-02 00:00:00+02	\N	\N	1	43	Ersatzteil Zimmer-2-	3
+2021-08-03 00:00:00+02	\N	1032	\N	\N	\N	2021-08-03 00:00:00+02	\N	\N	1	43	Versiegelung der Flächen Gehwege 	2
+2021-08-04 00:00:00+02	\N	1033	\N	\N	\N	2021-08-04 00:00:00+02	\N	\N	1	43	Sperrmüll aus der Praxis raus	3
+2021-08-05 00:00:00+02	\N	1034	\N	\N	\N	2021-08-05 00:00:00+02	\N	\N	1	43	Zimmer -4- Stuhl Ventil defekt	3
+2021-08-06 00:00:00+02	\N	1035	\N	\N	\N	2021-08-06 00:00:00+02	\N	\N	1	43	Serverupdate neue Version mit eGK	3
+2021-09-21 00:00:00+02	\N	1056	\N	\N	\N	2021-09-21 00:00:00+02	\N	\N	1	43	Übergabe Praxis WAWI-Box Schulung-2-	3
+2021-08-08 00:00:00+02	\N	1036	\N	\N	\N	2021-08-08 00:00:00+02	\N	\N	1	43	Alarmanlage alle Sensoren Batterien wechseln sowie Überprüfung. GSM Modul ohne Funktion!!	3
+2021-08-09 00:00:00+02	\N	1037	\N	\N	\N	2021-08-09 00:00:00+02	\N	\N	1	43	Wasserzähler für Praxis einbauen treffen mit Schiemann	2
+2021-08-16 00:00:00+02	\N	1038	\N	\N	\N	2021-08-16 00:00:00+02	\N	\N	1	43	Garage -2- für Wohnung 2OGLinks 212	2
+2021-08-19 00:00:00+02	\N	1039	\N	\N	\N	2021-08-19 00:00:00+02	\N	\N	1	43	Fugen abdichten bei den Mülltonnen	2
+2021-08-21 00:00:00+02	\N	1040	\N	\N	\N	2021-08-21 00:00:00+02	\N	\N	1	43	Softwareupdate Procedia	3
+2021-08-22 00:00:00+02	\N	1041	\N	\N	\N	2021-08-22 00:00:00+02	\N	\N	1	43	Kartenleser OHNE Funktion	3
+2021-08-24 00:00:00+02	\N	1042	\N	\N	\N	2021-08-24 00:00:00+02	\N	\N	1	43	Update KoCO-Box	3
+2021-08-25 00:00:00+02	\N	1043	\N	\N	\N	2021-08-25 00:00:00+02	\N	\N	1	43	Treffen Harbeck ACURA	3
+2021-08-06 00:00:00+02	\N	1044	\N	\N	\N	2021-09-06 00:00:00+02	\N	\N	1	43	Miele RDG defekt Wasserzulauf	3
+2021-08-07 00:00:00+02	\N	1045	\N	\N	\N	2021-09-07 00:00:00+02	\N	\N	1	43	Übergabe Praxis	3
+2021-08-08 00:00:00+02	\N	1046	\N	\N	\N	2021-09-08 00:00:00+02	\N	\N	1	43	Übergabe Praxis	3
+2021-08-09 00:00:00+02	\N	1047	\N	\N	\N	2021-09-09 00:00:00+02	\N	\N	1	43	Übergabe Praxis	3
+2021-08-10 00:00:00+02	\N	1048	\N	\N	\N	2021-09-10 00:00:00+02	\N	\N	1	43	Übergabe Praxis	3
+2021-08-11 00:00:00+02	\N	1049	\N	\N	\N	2021-09-11 00:00:00+02	\N	\N	1	43	Übergabe Praxis	3
+2021-09-13 00:00:00+02	\N	1050	\N	\N	\N	2021-09-13 00:00:00+02	\N	\N	1	43	Übergabe Praxis IOpti -1-	3
+2021-09-14 00:00:00+02	\N	1051	\N	\N	\N	2021-09-14 00:00:00+02	\N	\N	1	43	Übergabe Praxis IOpti -2-	3
+2021-09-15 00:00:00+02	\N	1052	\N	\N	\N	2021-09-15 00:00:00+02	\N	\N	1	43	Übergabe Praxis IOpti -3-	3
+2021-09-16 00:00:00+02	\N	1053	\N	\N	\N	2021-09-16 00:00:00+02	\N	\N	1	43	Übergabe Praxis Stern	3
+2021-09-17 00:00:00+02	\N	1054	\N	\N	\N	2021-09-17 00:00:00+02	\N	\N	1	43	Übergabe Praxis Stern-2-	3
+2021-09-20 00:00:00+02	\N	1055	\N	\N	\N	2021-09-20 00:00:00+02	\N	\N	1	43	Übergabe Praxis WAWI-Box Schulung	3
+2021-09-22 00:00:00+02	\N	1057	\N	\N	\N	2021-09-22 00:00:00+02	\N	\N	1	43	Übergabe Praxis DOCTOLIB Schulung-1-	3
+2021-09-23 00:00:00+02	\N	1058	\N	\N	\N	2021-09-23 00:00:00+02	\N	\N	1	43	Übergabe Praxis DOCTOLIB Schulung-2-	3
+2021-09-24 00:00:00+02	\N	1059	\N	\N	\N	2021-09-24 00:00:00+02	\N	\N	1	43	Übergabe Praxis DOCTOLIB Schulung-3-	3
+2021-09-27 00:00:00+02	\N	1060	\N	\N	\N	2021-09-27 00:00:00+02	\N	\N	1	43	Übergabe Praxis Abrechnung Procedia-1-	3
+2021-09-28 00:00:00+02	\N	1061	\N	\N	\N	2021-09-28 00:00:00+02	\N	\N	1	43	Übergabe Praxis Abrechnung Procedia-2-	3
+2021-09-29 00:00:00+02	\N	1062	\N	\N	\N	2021-09-29 00:00:00+02	\N	\N	1	43	Übergabe Praxis Abrechnung Procedia-3-	3
+2021-09-30 00:00:00+02	\N	1063	\N	\N	\N	2021-09-30 00:00:00+02	\N	\N	1	43	Übergabe Praxis Abrechnung Procedia-4-	3
+2021-10-01 00:00:00+02	\N	1064	\N	\N	\N	2021-10-01 00:00:00+02	\N	\N	1	43	Nebenkostenabrechnung Mieter Zählerstand	2
+2021-10-02 00:00:00+02	\N	1065	\N	\N	\N	2021-10-02 00:00:00+02	\N	\N	1	43	Nebenkostenabrechnung Mieter Zählerstand-2-	2
+2021-10-03 00:00:00+02	\N	1066	\N	\N	\N	2021-10-03 00:00:00+02	\N	\N	1	43	Sturmschaden Taub Parkplatz	2
+2021-10-04 00:00:00+02	\N	1067	\N	\N	\N	2021-10-04 00:00:00+02	\N	\N	1	43	Sturmschaden GEV Versicherung	2
+2021-10-11 00:00:00+02	\N	1068	\N	\N	\N	2021-10-11 00:00:00+02	\N	\N	1	43	Treffen Gier defekte Scheibe Tür Wohnzimmer 	2
+2021-11-25 00:00:00+01	\N	1069	\N	\N	\N	2021-11-25 00:00:00+01	\N	\N	1	49	Praxis Neuer Stromanschluss 	2
+2021-11-02 00:00:00+01	\N	1070	\N	\N	\N	2021-11-02 00:00:00+01	\N	\N	1	49	Wohnungsübergabe Taub	2
+2021-11-04 00:00:00+01	\N	1071	\N	\N	\N	2021-11-04 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2021-11-07 00:00:00+01	\N	1072	\N	\N	\N	2021-11-07 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2021-11-12 00:00:00+01	\N	1073	\N	\N	\N	2021-11-12 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2021-11-14 00:00:00+01	\N	1074	\N	\N	\N	2021-11-14 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2021-11-19 00:00:00+01	\N	1075	\N	\N	\N	2021-11-19 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2021-11-26 00:00:00+01	\N	1076	\N	\N	\N	2021-11-26 00:00:00+01	\N	\N	1	49	Wohnungsbsichtigung	2
+2022-02-18 00:00:00+01	\N	1077	\N	\N	\N	2021-12-27 00:00:00+01	\N	\N	1	49	Wohnungsübergabe	2
+2022-01-12 00:00:00+01	\N	1078	\N	\N	\N	2022-01-12 00:00:00+01	\N	\N	\N	49	Dachproblem Wasser	2
+2022-01-26 00:00:00+01	\N	1079	\N	\N	\N	2022-01-26 00:00:00+01	\N	\N	\N	49	Wohnung Hagemann Wasserfleck an Decke	2
+2022-01-27 00:00:00+01	\N	1080	\N	\N	\N	2022-01-27 00:00:00+01	\N	\N	\N	49	Treffen Schiemann Wasser	2
+2022-01-28 00:00:00+01	\N	1081	\N	\N	\N	2022-01-28 00:00:00+01	\N	\N	\N	49	Treffen Imre Dachboden	2
+2022-02-04 00:00:00+01	\N	1082	\N	\N	\N	2022-02-04 00:00:00+01	\N	\N	\N	49	Gergeorskie Schornstein Inspektion 	2
+2022-02-07 00:00:00+01	\N	1083	\N	\N	\N	2022-02-07 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung 210 2OG rechts	2
+2022-02-11 00:00:00+01	\N	1084	\N	\N	\N	2022-02-11 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung 210 2OG rechts	2
+2022-02-13 00:00:00+01	\N	1085	\N	\N	\N	2022-02-13 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung 210 2OG rechts	2
+2022-02-15 00:00:00+01	\N	1086	\N	\N	\N	2022-02-15 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung 210 2OG rechts	2
+2022-02-16 00:00:00+01	\N	1087	\N	\N	\N	2022-02-16 00:00:00+01	\N	\N	\N	49	Mietvertrag unterschreiben 210 2OG rechts	2
+2022-02-22 00:00:00+01	\N	1088	\N	\N	\N	2022-02-22 00:00:00+01	\N	\N	\N	49	Wasser im Keller	2
+2022-02-23 00:00:00+01	\N	1089	\N	\N	\N	2022-02-23 00:00:00+01	\N	\N	\N	49	Hagemann Wasserschaden nach Sturm 	2
+2022-02-24 00:00:00+01	\N	1090	\N	\N	\N	2022-02-24 00:00:00+01	\N	\N	\N	49	Installation Waschmaschine 210	2
+2022-01-08 00:00:00+01	\N	1092	\N	49	\N	2022-01-08 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung	2
+2022-01-14 00:00:00+01	\N	1093	\N	\N	\N	2022-01-14 00:00:00+01	\N	2	1	49	Wohnungsbesichtigung	2
+2022-01-21 00:00:00+01	\N	1094	\N	\N	\N	2022-01-21 00:00:00+01	\N	1	3	49	Wohnungsbesichtigung	2
+2022-06-05 00:00:00+02	\N	1091	\N	\N	\N	2022-06-05 00:00:00+02	\N	2	1	49	Wohnungsbesichtigung	2
+2022-02-27 00:00:00+01	\N	1095	\N	\N	\N	2022-02-27 00:00:00+01	\N	\N	\N	49	Waschkeller 210	2
+2022-02-12 00:00:00+01	\N	1096	\N	\N	\N	2022-03-12 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung	2
+2022-02-19 00:00:00+01	\N	1097	\N	\N	\N	2022-03-19 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung	2
+2022-02-26 00:00:00+01	\N	1098	\N	\N	\N	2022-03-26 00:00:00+01	\N	\N	\N	49	Wohnungsbesichtigung	2
+2022-04-08 00:00:00+02	\N	1099	\N	\N	\N	2022-04-08 00:00:00+02	\N	\N	\N	49	EVO Strom 212	2
+2022-04-11 00:00:00+02	\N	1100	\N	\N	\N	2022-04-11 00:00:00+02	\N	\N	\N	49	EVO Strom 212	2
+2022-04-27 00:00:00+02	\N	1101	\N	\N	\N	2022-04-27 00:00:00+02	\N	\N	\N	49	Stromausfall 210	2
+2022-04-28 00:00:00+02	\N	1102	\N	\N	\N	2022-04-28 00:00:00+02	\N	\N	\N	49	Stromausfall 210	2
+2022-04-29 00:00:00+02	\N	1103	\N	\N	\N	2022-04-29 00:00:00+02	\N	\N	\N	49	Stromausfall 210	2
+2022-09-12 00:00:00+02	\N	1104	\N	\N	\N	2022-09-12 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-13 00:00:00+02	\N	1105	\N	\N	\N	2022-09-13 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-14 00:00:00+02	\N	1106	\N	\N	\N	2022-09-14 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-16 00:00:00+02	\N	1107	\N	\N	\N	2022-09-16 00:00:00+02	\N	2	1	49	Wohnungsbesichtigung	2
+2022-09-18 00:00:00+02	\N	1108	\N	\N	\N	2022-09-18 00:00:00+02	\N	2	1	49	Wohnungsbesichtigung	2
+2022-09-19 00:00:00+02	\N	1109	\N	\N	\N	2022-09-19 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-20 00:00:00+02	\N	1110	\N	\N	\N	2022-09-20 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-21 00:00:00+02	\N	1111	\N	\N	\N	2022-09-21 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-22 00:00:00+02	\N	1112	\N	\N	\N	2022-09-22 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-23 00:00:00+02	\N	1113	\N	\N	\N	2022-09-23 00:00:00+02	\N	2	1	49	Schornsteinfeger Wohnung Gier	2
+2022-09-24 00:00:00+02	\N	1114	\N	\N	\N	2022-09-24 00:00:00+02	\N	2	1	49	Fenster Wohnung van Assche	2
+2023-04-16 04:00:00+02	\N	1138	\N	\N	\N	2023-04-16 00:00:00+02	\N	\N	1	49	Besichtigung Dusch	3
+2022-11-01 00:00:00+01	\N	1115	\N	\N	\N	2022-11-01 00:00:00+01	\N	\N	\N	49	gier miete Nebenkosten	2
+2022-11-19 00:00:00+01	\N	1116	\N	\N	\N	2022-10-19 00:00:00+02	\N	\N	\N	49	gier miete Nebenkosten	2
+2022-11-17 00:00:00+01	\N	1117	\N	\N	\N	2022-11-17 00:00:00+01	\N	\N	\N	49	gier miete Nebenkosten	2
+2022-11-18 00:00:00+01	\N	1118	\N	\N	\N	2022-11-18 00:00:00+01	\N	\N	\N	49	gier miete Nebenkosten	2
+2023-04-16 04:00:00+02	\N	1140	\N	\N	\N	2023-04-16 00:00:00+02	\N	\N	1	49	Besichtigung Dusch	3
+2022-10-18 00:00:00+02	\N	1119	\N	\N	\N	2022-10-18 00:00:00+02	\N	\N	\N	49	Sperrmüll weg	2
+2023-01-03 00:00:00+01	\N	1121	\N	\N	\N	2023-01-03 00:00:00+01	\N	\N	1	49	Hausmeister Mülltonnen 	2
+2023-01-04 00:00:00+01	\N	1122	\N	\N	\N	2023-01-04 00:00:00+01	\N	\N	1	49	Hausmeister Mülltonnen 	2
+2023-01-10 00:00:00+01	\N	1124	\N	\N	\N	2023-01-10 00:00:00+01	\N	\N	1	49	Helbig Nachmieter 212	2
+2023-01-16 00:00:00+01	\N	1125	\N	\N	\N	2023-01-16 00:00:00+01	\N	\N	1	49	Garage 212 2OG rechts defekt	2
+2023-01-23 00:00:00+01	\N	1126	\N	\N	\N	2023-01-23 00:00:00+01	\N	\N	1	49	van Asche Parkplatz	2
+2023-01-26 00:00:00+01	\N	1127	\N	\N	\N	2023-01-26 00:00:00+01	\N	\N	1	49	Mülltonnen	2
+2023-01-27 00:00:00+01	\N	1128	\N	\N	\N	2023-01-27 00:00:00+01	\N	\N	1	49	Grünanlage vorne	2
+2023-03-27 00:00:00+02	\N	1129	\N	\N	\N	2023-03-27 00:00:00+02	\N	\N	1	49	\N	2
+2023-03-08 00:00:00+01	\N	1130	\N	\N	\N	2023-03-08 00:00:00+01	\N	\N	1	49	\N	2
+2023-03-14 00:00:00+01	\N	1131	\N	\N	\N	2023-02-14 00:00:00+01	\N	\N	1	49	212 2OG links	2
+2023-01-10 00:00:00+01	\N	1132	\N	\N	\N	2023-01-10 00:00:00+01	\N	\N	1	49	212 2OG links	2
+2023-04-04 00:00:00+02	\N	1134	\N	\N	\N	2023-04-04 00:00:00+02	\N	\N	1	49	Mülltonnen	2
+2023-04-02 00:00:00+02	\N	1133	\N	\N	\N	2023-04-02 00:00:00+02	\N	\N	1	49	Gier	2
+2024-06-29 00:00:00+02	\N	1151	\N	\N	\N	2024-06-29 00:00:00+02	\N	\N	1	49	Abnahme Wohnung Krasniqi 210 2OG rechts 	2
+2023-04-15 00:00:00+02	\N	1135	\N	\N	\N	2023-04-15 00:00:00+02	\N	\N	1	49	Besichtigung Dusch	2
+2023-04-16 00:00:00+02	\N	1139	\N	\N	\N	2023-04-16 00:00:00+02	\N	\N	\N	49	Besichtigung Dusch	2
+2022-11-19 04:00:00+01	\N	1120	\N	\N	\N	2022-11-19 00:00:00+01	\N	\N	\N	49	gier miete Nebenkosten	3
+2023-01-05 04:00:00+01	\N	1123	\N	\N	\N	2023-01-05 00:00:00+01	\N	\N	1	49	Hausmeister Mülltonnen 	3
+2023-04-06 08:00:00+02	\N	1136	\N	\N	\N	2023-04-06 00:00:00+02	\N	\N	1	49	Mülltonnen	3
+2023-04-16 04:00:00+02	\N	1137	\N	\N	\N	2023-04-16 00:00:00+02	\N	\N	1	49	Besichtigung Dusch	3
+2024-06-11 00:00:00+02	\N	1141	\N	\N	\N	2024-01-11 00:00:00+01	\N	\N	\N	49	Gerichtstermin ACURA	3
+2024-01-17 00:00:00+01	\N	1142	\N	\N	\N	2024-01-17 00:00:00+01	\N	\N	\N	49	ACURA Gericht	3
+2024-06-30 00:00:00+02	\N	1152	\N	\N	\N	2024-06-30 00:00:00+02	\N	\N	1	49	Übergabe Wohnung 210 2OG rechts an Simon Schmitz 	2
+2024-06-25 00:00:00+02	\N	1144	\N	\N	\N	2024-06-25 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2024-07-01 00:00:00+02	\N	1153	\N	\N	\N	2024-07-01 00:00:00+02	\N	\N	1	49	Übergabe Garage 212 2OG links an Lara  	2
+2024-06-14 00:00:00+02	\N	1143	\N	\N	\N	2024-06-14 00:00:00+02	\N	\N	\N	49	Besichtigung Wohnung 210 2OG rechts	2
+2024-06-09 00:00:00+02	\N	1146	\N	\N	\N	2024-06-09 00:00:00+02	\N	\N	\N	49	Besichtigung Wohnung 212 1OG rechts	2
+2024-06-15 00:00:00+02	\N	1145	\N	\N	\N	2024-06-15 00:00:00+02	\N	\N	\N	49	Besichtigung Wohnung 210 2OG rechts	2
+2024-07-06 00:00:00+02	\N	1158	\N	\N	\N	2024-07-06 00:00:00+02	\N	\N	1	49	Versiegelung Pflaster 210 Eingangsbereich 	2
+2024-06-26 00:00:00+02	\N	1147	\N	\N	\N	2024-06-26 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2024-06-26 00:00:00+02	\N	1148	\N	\N	\N	2024-06-26 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2024-06-28 00:00:00+02	\N	1150	\N	\N	\N	2024-06-28 00:00:00+02	\N	\N	1	49	Übergabe Wohnung Schwaiger an Frau Lara	2
+2024-06-27 00:00:00+02	\N	1149	\N	\N	\N	2024-06-27 00:00:00+02	\N	\N	1	49	Abnahme Wohnung Schwaiger	2
+2024-07-02 00:00:00+02	\N	1154	\N	\N	\N	2024-07-02 00:00:00+02	\N	\N	1	49	Gartenarbeiten	2
+2024-07-03 00:00:00+02	\N	1155	\N	\N	\N	2024-07-03 00:00:00+02	\N	\N	1	49	Gartenarbeiten	2
+2024-07-04 00:00:00+02	\N	1156	\N	\N	\N	2024-07-04 00:00:00+02	\N	\N	1	49	Hochdruckreinigeer 212	2
+2024-07-05 00:00:00+02	\N	1157	\N	\N	\N	2024-07-05 00:00:00+02	\N	\N	1	49	Hochdruckreinigeer 210	2
+2024-07-07 00:00:00+02	\N	1159	\N	\N	\N	2024-07-07 00:00:00+02	\N	\N	1	49	Versiegelung Pflaster 210 Eingangsbereich 	2
+2024-07-08 00:00:00+02	\N	1160	\N	\N	\N	2024-07-08 00:00:00+02	\N	\N	1	49	Versiegelung Pflaster 210 Eingangsbereich 	2
+2024-07-10 00:00:00+02	\N	1161	\N	\N	\N	2024-07-10 00:00:00+02	\N	\N	1	49	Vorortermin Gartenarbeiten 	2
+2024-07-12 00:00:00+02	\N	1162	\N	\N	\N	2024-07-12 00:00:00+02	\N	\N	1	49	Vorortermin Gartenarbeiten 	2
+2024-10-22 00:00:00+02	\N	1236	\N	\N	\N	2024-10-22 00:00:00+02	\N	\N	1	49	Trockner Keller 210 überprüft	2
+2023-05-14 00:00:00+02	\N	1163	\N	\N	\N	2023-05-14 00:00:00+02	\N	1	2	49	Jacobi Küche Schaden Schrank	2
+2023-05-15 00:00:00+02	\N	1164	\N	\N	\N	2023-05-15 00:00:00+02	\N	1	2	49	Jacobi Küche Schaden Schrank-2-	2
+2023-05-30 00:00:00+02	\N	1165	\N	\N	\N	2023-05-30 00:00:00+02	\N	1	2	49	Olha Erläuterung Nebenkostenabrechnung	2
+2023-06-04 00:00:00+02	\N	1166	\N	\N	\N	2023-06-04 00:00:00+02	\N	1	2	49	Garage -1- Tor schwergängig	2
+2024-10-23 00:00:00+02	\N	1237	\N	\N	\N	2024-10-23 00:00:00+02	\N	\N	1	49	Praxis Keller feuchte Wände	2
+2023-06-05 00:00:00+02	\N	1167	\N	\N	\N	2023-06-05 00:00:00+02	\N	1	2	49	Gartenarbeiten	2
+2023-06-06 00:00:00+02	\N	1168	\N	\N	\N	2023-06-06 00:00:00+02	\N	1	2	49	Gartenarbeiten	2
+2023-07-08 00:00:00+02	\N	1170	\N	\N	\N	2023-07-08 00:00:00+02	\N	\N	\N	49	Wasserfleck deck 3-zimmer Wohnung Schwaiger	2
+2023-06-07 00:00:00+02	\N	1169	\N	\N	\N	2023-06-07 00:00:00+02	\N	1	2	49	Gartenarbeiten	2
+2023-07-26 00:00:00+02	\N	1171	\N	\N	\N	2023-07-26 00:00:00+02	\N	\N	\N	49	Gier Treppenhausreinigung sowie Waschkeller	2
+2023-08-26 00:00:00+02	\N	1172	\N	\N	\N	2023-08-26 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 210 2OG links	2
+2023-08-30 00:00:00+02	\N	1173	\N	\N	\N	2023-08-30 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 210 2OG links	2
+2023-08-28 00:00:00+02	\N	1174	\N	\N	\N	2023-08-28 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 210 2OG links	2
+2023-08-29 00:00:00+02	\N	1175	\N	\N	\N	2023-08-29 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 210 2OG links	2
+2023-08-31 00:00:00+02	\N	1176	\N	\N	\N	2023-08-31 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 212 1OG rechts	2
+2023-09-09 00:00:00+02	\N	1177	\N	\N	\N	2023-09-09 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 212 1OG rechts	2
+2023-09-21 00:00:00+02	\N	1178	\N	\N	\N	2023-09-21 00:00:00+02	\N	\N	\N	49	Wohnungbesichtigung 212 1OG rechts	2
+2023-09-22 00:00:00+02	\N	1179	\N	\N	\N	2023-09-22 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2023-09-24 00:00:00+02	\N	1181	\N	\N	\N	2023-09-24 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2023-09-25 00:00:00+02	\N	1182	\N	\N	\N	2023-09-25 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2023-09-23 00:00:00+02	\N	1180	\N	\N	\N	2023-09-23 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2023-09-26 00:00:00+02	\N	1183	\N	\N	\N	2023-09-26 00:00:00+02	\N	\N	\N	49	Gartenarbeiten	2
+2023-07-09 00:00:00+02	\N	1184	\N	\N	\N	2023-07-09 00:00:00+02	\N	\N	\N	49	Schornsteinfeger 210	2
+2023-07-10 04:00:00+02	\N	1185	\N	\N	\N	2023-07-10 00:00:00+02	\N	\N	\N	49	Schornsteinfeger 210	2
+2023-07-11 00:00:00+02	\N	1186	\N	\N	\N	2023-07-11 00:00:00+02	\N	\N	\N	49	Schornsteinfeger 212	2
+2023-07-12 04:00:00+02	\N	1187	\N	\N	\N	2023-07-12 00:00:00+02	\N	\N	\N	49	Schornsteinfeger 212	2
+2023-09-29 00:00:00+02	\N	1188	\N	\N	\N	2023-09-29 00:00:00+02	\N	\N	\N	49	EVO Allgemeinstromzähler	2
+2023-10-02 00:00:00+02	\N	1189	\N	\N	\N	2023-10-02 00:00:00+02	\N	\N	\N	49	EVO Allgemeinstromzähler	2
+2023-10-21 00:00:00+02	\N	1190	\N	\N	\N	2023-10-21 00:00:00+02	\N	\N	1	49	Besichtigung 210 2OG rechts	2
+2023-10-22 04:00:00+02	\N	1191	\N	\N	\N	2023-10-22 00:00:00+02	\N	\N	1	49	Besichtigung 210 2OG rechts	2
+2023-10-23 08:00:00+02	\N	1192	\N	\N	\N	2023-10-23 00:00:00+02	\N	\N	1	49	Besichtigung 210 2OG rechts	2
+2023-10-24 00:00:00+02	\N	1193	\N	\N	\N	2023-10-24 00:00:00+02	\N	\N	1	49	Reinigung Aussenbereich Hochdruckreiniger	2
+2023-10-25 04:00:00+02	\N	1194	\N	\N	\N	2023-10-25 00:00:00+02	\N	\N	1	49	Reinigung Aussenbereich Hochdruckreiniger	2
+2023-10-26 00:00:00+02	\N	1195	\N	\N	\N	2023-10-26 00:00:00+02	\N	\N	1	49	Verstopfung Waschkeller 210	2
+2023-11-11 00:00:00+01	\N	1196	\N	\N	\N	2023-11-11 00:00:00+01	\N	\N	1	49	Schwaier zukünftig Wohnung kündigen	2
+2025-04-11 00:00:00+02	\N	1263	\N	\N	\N	2025-04-11 00:00:00+02	\N	11	2	565	Schäden am Haus beheben	2
+2024-11-04 00:00:00+01	\N	1238	\N	\N	\N	2024-11-04 00:00:00+01	\N	\N	1	49	Bautrocknung in 210	2
+2025-03-01 00:00:00+01	\N	1256	\N	\N	\N	2025-03-01 00:00:00+01	\N	\N	1	49	Kontrolle  Schimmel Praxis	2
+2025-03-13 00:00:00+01	\N	1257	\N	\N	\N	2025-03-13 00:00:00+01	\N	\N	1	49	Leihgabe WILM Bautrockner für Praxis sowie Feuchtigkeitsmesser	2
+2025-03-14 00:00:00+01	\N	1258	\N	\N	\N	2025-03-14 00:00:00+01	\N	\N	1	49	Feuchtigkeit messen Praxis	2
+2025-03-15 00:00:00+01	\N	1259	\N	\N	\N	2025-03-15 00:00:00+01	\N	\N	1	49	Warmwasser Praxis geht nicht	2
+2025-03-21 00:00:00+01	\N	1260	\N	\N	\N	2025-03-21 00:00:00+01	\N	11	2	565	Besichtigung Mietinteressenten Hannover	2
+2025-03-28 00:00:00+01	\N	1261	\N	\N	\N	2025-03-28 00:00:00+01	\N	11	2	565	Besichtigung Mietinteressenten Hannover	2
+2025-04-03 00:00:00+02	\N	1262	\N	\N	\N	2025-03-31 00:00:00+02	\N	11	2	565	Übergabe Haus vom alten Mieter	2
+2025-04-18 00:00:00+02	\N	1264	\N	\N	\N	2025-04-18 00:00:00+02	\N	11	2	565	Diverse Kleinteile sowie Einbau neuer Waschtisch und spiegel Bad	2
+2025-04-17 00:00:00+02	\N	1265	\N	\N	\N	2025-04-17 00:00:00+02	\N	\N	1	49	Neue Rauchmelder Mietwohnungen	2
+2025-04-21 00:00:00+02	\N	1266	\N	\N	\N	2025-04-21 00:00:00+02	\N	\N	1	49	Status Feuchtigkeit im Keller der Praxis	2
+2025-04-28 00:00:00+02	\N	1267	\N	\N	\N	2025-04-28 00:00:00+02	\N	\N	1	49	Einbau neue Wasserpumpe im Heizungskeller Praxis	2
+2025-05-02 00:00:00+02	\N	1268	\N	\N	\N	2025-05-02 00:00:00+02	\N	\N	1	49	Ortstermin mit der Firma KEWABO Feuchtigkeit Keller	2
+2025-05-31 00:00:00+02	\N	1269	\N	\N	\N	2025-05-31 00:00:00+02	\N	\N	1	49	Reparatur Zwischentür Anbau Eigenleistung plus Ersatzteile	2
+2025-05-07 00:00:00+02	\N	1270	\N	\N	\N	2025-05-07 00:00:00+02	\N	\N	1	49	Angebot für Kellersanierung Ortstermin Firma Trumer	2
+2025-05-08 00:00:00+02	\N	1271	\N	\N	\N	2025-05-08 00:00:00+02	\N	\N	1	49	Angebot für Kellersanierung Ortstermin Firma gabo	2
+2025-06-04 00:00:00+02	\N	1272	\N	\N	\N	2025-06-04 00:00:00+02	\N	\N	1	49	Übergabe Garage -3- Sonntag	2
+2023-11-12 00:00:00+01	\N	1197	\N	\N	\N	2023-11-12 00:00:00+01	\N	\N	1	49	Gier terrassenauseberich 	2
+2023-11-13 00:00:00+01	\N	1198	\N	\N	\N	2023-11-13 00:00:00+01	\N	\N	1	49	Gier Sicherung in der Küche springt raus	2
+2023-11-14 00:00:00+01	\N	1199	\N	\N	\N	2023-11-14 00:00:00+01	\N	\N	1	49	Gier Rauchmelder ersetzen	2
+2023-11-15 00:00:00+01	\N	1200	\N	\N	\N	2023-11-15 00:00:00+01	\N	\N	1	49	Hartmann >Fenster schwergängig 	2
+2024-07-28 00:00:00+02	\N	1201	\N	\N	\N	2024-07-28 00:00:00+02	\N	\N	1	49	Abnahme Wohnung 212 1og rechts	2
+2024-07-29 00:00:00+02	\N	1202	\N	\N	\N	2024-07-29 00:00:00+02	\N	\N	1	49	Übergabeprotokoll Wohnung 212 1og rechts	2
+2024-07-30 00:00:00+02	\N	1203	\N	\N	\N	2024-07-30 00:00:00+02	\N	\N	1	49	Neuer Mieter Salvatore  Wohnung 212 1og rechts	2
+2024-08-03 00:00:00+02	\N	1204	\N	\N	\N	2024-08-03 00:00:00+02	\N	\N	1	49	Übergabeprotokoll mit Mängelbereiucht Salvatore  Wohnung 212 1og rechts	2
+2024-11-19 00:00:00+01	\N	1239	\N	\N	\N	2024-11-19 00:00:00+01	\N	\N	1	49	Bautrocknung in 210	2
+2024-08-04 00:00:00+02	\N	1205	512	1	\N	2024-08-04 00:00:00+02	\N	11	2	512	Hannover Problem Sicherungskasten Besprechung Angebot Elektriker	2
+2024-05-18 00:00:00+02	\N	1206	\N	\N	\N	2024-05-18 00:00:00+02	\N	\N	1	524	Hannover Gartentür sowie hinterer Hauseingang defekt	2
+2024-08-23 00:00:00+02	\N	1207	\N	\N	\N	2024-08-23 00:00:00+02	\N	\N	1	49	Nebenkostenabrechnung 2023	2
+2024-08-28 00:00:00+02	\N	1208	\N	\N	\N	2024-08-28 00:00:00+02	\N	\N	1	49	Wohnungsabnahme Kaufmann	2
+2024-08-29 00:00:00+02	\N	1209	\N	\N	\N	2024-08-29 00:00:00+02	\N	\N	1	49	Wohnungsübergabe  Simon	2
+2024-08-30 00:00:00+02	\N	1210	\N	\N	\N	2024-08-30 00:00:00+02	\N	\N	1	49	Wohnungsübergabe  Simon zählerprobtem 	2
+2024-08-31 00:00:00+02	\N	1211	\N	\N	\N	2024-08-31 00:00:00+02	\N	\N	1	49	Kündigung Garage Rufus	2
+2024-09-01 00:00:00+02	\N	1212	\N	\N	\N	2024-09-01 00:00:00+02	\N	\N	1	49	Zähler 4600 zu hoher Verbrauch >800€ Suche nach Verbrauchern.	2
+2024-09-02 04:00:00+02	\N	1213	\N	\N	\N	2024-09-02 00:00:00+02	\N	\N	1	49	Zähler 4600 zu hoher Verbrauch >800€ Suche nach Verbrauchern.	2
+2024-09-03 08:00:00+02	\N	1214	\N	\N	\N	2024-09-03 00:00:00+02	\N	\N	1	49	Zähler 4600 zu hoher Verbrauch >800€ Suche nach Verbrauchern.	2
+2024-09-04 00:00:00+02	\N	1215	\N	\N	\N	2024-09-04 00:00:00+02	\N	\N	1	49	Wasserdruck Rufus zu gering	2
+2024-09-10 00:00:00+02	\N	1216	\N	\N	\N	2024-09-10 00:00:00+02	\N	\N	1	49	Treppenhausreinigung 212	2
+2024-09-11 00:00:00+02	\N	1217	\N	\N	\N	2024-09-11 00:00:00+02	\N	\N	1	49	Mülltonnen 212 nicht geleert	2
+2024-09-17 00:00:00+02	\N	1218	\N	\N	\N	2024-09-17 00:00:00+02	\N	\N	1	49	Wohnungsbesichtigung	2
+2024-09-18 00:00:00+02	\N	1219	\N	\N	\N	2024-09-18 00:00:00+02	\N	\N	1	49	Wohnungsbesichtigung 210 1OG rechts	2
+2024-09-19 00:00:00+02	\N	1220	\N	\N	\N	2024-09-19 00:00:00+02	\N	\N	1	49	Wohnungsbesichtigung 210 1OG rechts	2
+2024-09-20 04:00:00+02	\N	1221	\N	\N	\N	2024-09-20 00:00:00+02	\N	\N	1	49	Wohnungsbesichtigung 210 1OG rechts	2
+2024-09-21 08:00:00+02	\N	1222	\N	\N	\N	2024-09-21 00:00:00+02	\N	\N	1	49	Wohnungsbesichtigung 210 1OG rechts	2
+2024-09-22 00:00:00+02	\N	1223	\N	\N	\N	2024-09-22 00:00:00+02	\N	\N	1	49	Mietvertrag unterschreiben  210 1OG rechts 1.12.2024 	2
+2024-09-25 00:00:00+02	\N	1224	\N	\N	\N	2024-09-25 00:00:00+02	\N	\N	1	49	Haselmeyer neue Leitungen für die Wohnung 212 2OG links	2
+2024-09-30 00:00:00+02	\N	1225	\N	\N	\N	2024-09-30 00:00:00+02	\N	\N	1	49	Haselmeyer Praxis neue Leitungen Wasser	2
+2024-10-03 00:00:00+02	\N	1226	\N	\N	\N	2024-10-03 00:00:00+02	\N	\N	1	49	Nebenkosteneinsicht GIER	2
+2024-10-14 00:00:00+02	\N	1232	\N	\N	\N	2024-10-14 00:00:00+02	\N	\N	1	49	Installation Bautrockner für Keller 210	2
+2024-10-05 04:00:00+02	\N	1229	\N	\N	\N	2024-10-05 00:00:00+02	\N	\N	1	49	Nebenkosteneinsicht Karakay	2
+2024-10-05 00:00:00+02	\N	1228	\N	\N	\N	2024-10-05 00:00:00+02	\N	\N	1	49	Nebenkosteneinsicht van Assche	2
+2024-10-06 00:00:00+02	\N	1227	\N	\N	\N	2024-10-06 00:00:00+02	\N	\N	1	49	Besichtigung 210 2OG links	2
+2024-10-07 00:00:00+02	\N	1230	\N	\N	\N	2024-10-07 00:00:00+02	\N	\N	1	49	Vermietung 210 2OG links Chantal novak	2
+2024-10-11 00:00:00+02	\N	1231	\N	\N	\N	2024-10-11 00:00:00+02	\N	\N	1	49	210 1OG rechts Besprechung Übergabe Wohnung	2
+2024-10-15 00:00:00+02	\N	1233	\N	\N	\N	2024-10-15 00:00:00+02	\N	\N	1	49	Lichtschächte abgedeckt 210	2
+2024-10-18 00:00:00+02	\N	1234	\N	\N	\N	2024-10-18 00:00:00+02	\N	\N	1	640	Hannover defekte Heizung Pumpenaustausch.	2
+2024-11-02 00:00:00+01	\N	1235	\N	\N	\N	2024-11-01 00:00:00+01	\N	\N	1	640	Hannover Besuch Mieter wegen Dokument Schornsteinfeger	2
+2024-11-20 00:00:00+01	\N	1240	\N	\N	\N	2024-11-20 00:00:00+01	\N	\N	1	49	Vorbereitung Wohnungsübergabe Van Assche	2
+2024-11-21 00:00:00+01	\N	1241	\N	\N	\N	2024-11-21 00:00:00+01	\N	\N	1	49	Keller Wohnungsübergabe Van Assche	2
+2024-11-22 00:00:00+01	\N	1242	\N	\N	\N	2024-11-22 00:00:00+01	\N	\N	1	49	Wohnungsübergabe Van Assche	2
+2024-12-01 00:00:00+01	\N	1243	\N	\N	\N	2024-12-01 00:00:00+01	\N	\N	1	49	Wohnungsübergabe Thomas Becker	2
+2024-12-02 00:00:00+01	\N	1244	\N	\N	\N	2024-12-02 00:00:00+01	\N	\N	1	49	Gier defekter Herd	2
+2024-12-03 00:00:00+01	\N	1245	\N	\N	\N	2024-12-03 00:00:00+01	\N	\N	1	49	Gier defekter Herd Termin mit Elektriker	2
+2024-12-07 00:00:00+01	\N	1246	\N	\N	\N	2024-12-07 00:00:00+01	\N	\N	1	49	Ruhfuss neues Bad	2
+2024-12-10 00:00:00+01	\N	1247	\N	\N	\N	2024-12-10 00:00:00+01	\N	\N	1	49	Defekter Heizung SIMON Wasserleck	2
+2025-01-02 00:00:00+01	\N	1249	\N	\N	\N	2025-01-02 00:00:00+01	\N	\N	1	538	Wohnungsbesichtigung Hannover 	2
+2025-01-03 00:00:00+01	\N	1248	\N	\N	\N	2025-01-03 00:00:00+01	\N	\N	1	49	Wohnungsübergabe 210 2OG links	2
+2025-01-14 00:00:00+01	\N	1250	\N	\N	\N	2025-01-14 00:00:00+01	\N	11	2	580	Besichtigung Hannover	2
+2025-03-07 00:00:00+01	\N	1253	\N	\N	\N	2025-03-07 00:00:00+01	\N	11	2	565	Besichtigung Mietinteressenten Hannover	2
+2025-02-15 00:00:00+01	\N	1252	\N	\N	\N	2025-02-15 00:00:00+01	\N	11	2	565	Besichtigung Mietinteressenten Hannover	2
+2025-01-24 00:00:00+01	\N	1251	\N	\N	\N	2025-01-24 00:00:00+01	\N	11	2	565	Besichtigung Mietinteressenten Hannover	2
+2025-02-14 00:00:00+01	\N	1254	\N	\N	\N	2025-02-14 00:00:00+01	\N	\N	1	49	Mängelanzeige Schimmel Praxis	2
+2025-02-22 00:00:00+01	\N	1255	\N	\N	\N	2025-02-22 00:00:00+01	\N	\N	1	49	Kontrolle  Schimmel Praxis	2
+\.
+
+
+--
+-- Data for Name: fahrtfahrer; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.fahrtfahrer (fahrerid, fahrtid) FROM stdin;
+1	1
+1	2
+1	3
+1	4
+1	5
+1	6
+1	7
+1	8
+1	9
+1	10
+1	11
+1	12
+1	13
+1	14
+1	15
+1	16
+1	17
+1	18
+1	19
+1	20
+1	21
+1	22
+1	23
+1	24
+1	25
+1	26
+1	27
+1	28
+1	30
+1	31
+1	33
+1	34
+1	35
+1	36
+1	37
+1	38
+1	39
+1	40
+1	41
+1	42
+1	43
+1	44
+1	45
+1	46
+1	47
+1	48
+1	49
+1	50
+1	51
+1	52
+1	53
+1	54
+1	55
+1	56
+1	57
+1	58
+1	59
+1	60
+1	61
+1	62
+1	64
+1	65
+1	63
+1	66
+1	67
+1	68
+1	69
+1	70
+1	71
+1	72
+1	73
+1	74
+1	75
+1	76
+1	77
+1	78
+1	79
+1	80
+1	81
+1	82
+1	83
+1	84
+1	85
+1	86
+1	87
+1	88
+1	89
+1	90
+1	91
+1	92
+1	93
+1	94
+1	95
+1	96
+1	97
+1	98
+1	99
+1	100
+1	101
+1	102
+1	103
+1	104
+1	105
+1	106
+1	107
+1	108
+1	109
+1	110
+1	111
+1	112
+1	113
+1	114
+1	115
+1	116
+1	117
+1	118
+1	119
+1	120
+1	121
+1	122
+1	123
+1	124
+1	125
+1	126
+1	127
+1	128
+1	129
+1	130
+1	131
+1	132
+1	133
+1	134
+1	135
+1	136
+1	137
+1	138
+1	139
+1	140
+1	141
+1	142
+1	143
+1	144
+1	145
+1	146
+1	147
+1	148
+1	149
+1	150
+1	151
+1	152
+1	153
+1	154
+1	155
+1	156
+1	157
+1	158
+1	159
+1	160
+1	161
+1	162
+1	163
+1	164
+1	165
+1	166
+1	167
+1	168
+1	169
+1	170
+1	171
+1	172
+1	173
+1	174
+1	175
+1	176
+1	177
+1	178
+1	179
+1	180
+1	181
+1	182
+1	183
+1	184
+1	185
+1	186
+1	187
+1	188
+1	189
+1	190
+1	191
+1	192
+1	193
+1	194
+1	195
+1	196
+1	197
+1	198
+1	199
+1	200
+1	201
+1	202
+1	203
+1	204
+1	205
+1	206
+1	207
+1	208
+1	209
+1	210
+1	211
+1	212
+1	213
+1	214
+1	215
+1	216
+1	217
+1	218
+1	219
+1	220
+1	221
+1	222
+1	223
+1	224
+1	225
+1	226
+1	227
+1	228
+1	229
+1	230
+1	231
+1	232
+1	233
+1	234
+1	235
+1	236
+1	237
+1	238
+1	239
+1	240
+1	241
+1	242
+1	243
+1	244
+1	246
+1	247
+1	248
+1	249
+1	250
+1	251
+1	252
+1	253
+1	254
+1	255
+1	256
+1	257
+1	258
+1	259
+1	260
+1	261
+1	262
+1	263
+1	264
+1	265
+1	266
+1	267
+1	268
+1	269
+1	270
+1	271
+1	272
+1	273
+1	274
+1	275
+1	276
+1	277
+1	278
+1	279
+1	280
+1	281
+1	282
+1	283
+1	284
+1	285
+1	286
+1	287
+1	288
+1	289
+1	290
+1	291
+1	292
+1	293
+1	294
+1	295
+1	296
+1	297
+1	298
+1	299
+1	300
+1	301
+1	302
+1	303
+1	304
+1	305
+1	306
+1	307
+1	308
+1	309
+1	310
+1	311
+1	312
+1	313
+1	314
+1	315
+1	316
+1	317
+1	318
+1	319
+1	320
+1	321
+1	322
+1	323
+1	324
+1	325
+1	326
+1	327
+1	328
+1	329
+1	330
+1	331
+1	332
+1	333
+1	334
+1	335
+1	336
+1	337
+1	338
+1	339
+1	340
+1	341
+1	342
+1	343
+1	344
+1	345
+1	346
+1	347
+1	348
+1	349
+1	350
+1	351
+1	352
+1	353
+1	354
+1	355
+1	356
+1	357
+1	358
+1	359
+1	360
+1	361
+1	362
+1	363
+1	364
+1	365
+1	366
+1	367
+1	368
+1	369
+1	370
+1	371
+1	372
+1	373
+1	374
+1	375
+1	376
+1	377
+1	378
+1	379
+1	380
+1	381
+1	382
+1	383
+1	384
+1	385
+1	386
+1	387
+1	388
+1	389
+1	390
+1	391
+1	392
+1	393
+1	394
+1	395
+1	396
+1	397
+1	398
+1	399
+1	400
+1	401
+1	402
+1	403
+1	404
+1	405
+1	406
+1	407
+1	408
+1	409
+1	410
+1	411
+1	412
+1	413
+1	414
+1	415
+1	416
+1	417
+1	418
+1	419
+1	420
+1	421
+1	422
+1	423
+1	424
+1	425
+1	426
+1	427
+1	428
+1	429
+1	430
+1	431
+1	432
+1	433
+1	434
+1	435
+1	436
+1	437
+1	438
+1	439
+1	440
+1	441
+1	442
+1	443
+1	444
+1	445
+1	446
+1	447
+1	448
+1	449
+1	450
+1	451
+1	452
+1	453
+1	454
+1	455
+1	456
+1	457
+1	458
+1	459
+1	460
+1	461
+1	462
+1	463
+1	464
+1	465
+1	466
+1	467
+1	468
+1	469
+1	470
+1	471
+1	472
+1	473
+1	474
+1	475
+1	476
+1	477
+1	478
+1	479
+1	480
+1	481
+1	482
+1	483
+1	484
+1	485
+1	486
+1	487
+1	488
+1	489
+1	490
+1	491
+1	492
+1	493
+1	494
+1	495
+1	496
+1	497
+1	498
+1	499
+1	500
+1	501
+1	502
+1	503
+1	504
+1	505
+1	506
+1	507
+1	508
+1	509
+1	510
+1	511
+1	512
+1	513
+1	514
+1	515
+1	516
+1	517
+1	518
+1	519
+1	520
+1	521
+1	522
+1	523
+1	524
+1	525
+1	526
+1	527
+1	528
+1	529
+1	530
+1	531
+1	532
+1	533
+1	534
+1	535
+1	536
+1	537
+1	538
+1	539
+1	540
+1	541
+1	542
+1	543
+1	544
+1	545
+1	546
+1	547
+1	548
+1	549
+1	550
+1	551
+1	552
+1	553
+1	554
+1	555
+1	556
+1	557
+1	558
+1	559
+1	560
+1	561
+1	562
+1	563
+1	564
+1	565
+1	566
+1	567
+1	568
+1	569
+1	570
+1	571
+1	572
+1	573
+1	574
+1	575
+1	576
+1	577
+1	578
+1	579
+1	580
+1	581
+1	582
+1	583
+1	584
+1	585
+1	586
+1	587
+1	588
+1	589
+1	590
+1	591
+1	592
+1	593
+1	594
+1	595
+1	596
+1	597
+1	598
+1	599
+1	600
+1	601
+1	602
+1	603
+1	604
+1	605
+1	606
+1	607
+1	608
+1	609
+1	610
+1	611
+1	612
+1	613
+1	614
+1	615
+1	616
+1	617
+1	618
+1	619
+1	620
+1	621
+1	622
+1	623
+1	624
+1	625
+1	626
+1	627
+1	629
+1	630
+1	631
+1	632
+1	633
+1	634
+1	635
+1	636
+1	637
+1	638
+1	639
+1	640
+1	641
+1	642
+1	643
+1	644
+1	645
+1	646
+1	647
+1	648
+1	649
+1	650
+1	651
+1	652
+1	653
+1	654
+1	655
+1	656
+1	657
+1	658
+1	659
+1	660
+1	661
+1	662
+1	663
+1	664
+1	665
+1	666
+1	667
+1	668
+1	669
+1	670
+1	671
+1	672
+1	673
+1	674
+1	675
+1	676
+1	677
+1	678
+1	679
+1	680
+1	681
+1	682
+1	683
+1	684
+1	685
+1	686
+1	687
+1	688
+1	689
+1	690
+1	691
+1	692
+1	693
+1	694
+1	695
+1	696
+1	697
+1	698
+1	699
+1	700
+1	701
+1	702
+1	703
+1	704
+1	705
+1	706
+1	707
+1	708
+1	709
+1	710
+1	711
+1	712
+1	713
+1	714
+1	715
+1	716
+1	717
+1	718
+1	719
+1	720
+1	721
+1	722
+1	723
+1	724
+1	725
+1	726
+1	727
+1	728
+1	729
+1	730
+1	731
+1	732
+1	733
+1	734
+1	735
+1	736
+1	737
+1	738
+1	739
+1	740
+1	741
+1	742
+1	743
+1	744
+1	745
+1	746
+1	747
+1	748
+1	749
+1	750
+1	751
+1	752
+1	753
+1	754
+1	755
+1	756
+1	757
+1	758
+1	759
+1	760
+1	761
+1	762
+1	763
+1	764
+1	765
+1	766
+1	767
+1	768
+1	769
+1	770
+1	771
+1	772
+1	773
+1	774
+1	775
+1	776
+1	777
+1	778
+1	779
+1	780
+1	781
+1	782
+1	783
+1	784
+1	785
+1	786
+1	787
+1	788
+1	789
+1	790
+1	791
+1	792
+1	793
+1	794
+1	795
+1	796
+1	797
+1	798
+1	799
+1	800
+1	801
+1	802
+1	803
+1	804
+1	805
+1	806
+1	807
+1	808
+1	809
+1	810
+1	811
+1	812
+1	813
+1	814
+1	815
+1	816
+1	817
+1	818
+1	819
+1	820
+1	821
+1	822
+1	823
+1	824
+1	825
+1	826
+1	827
+1	828
+1	829
+1	830
+1	831
+1	832
+1	833
+1	834
+1	835
+1	836
+1	837
+1	838
+1	839
+1	840
+1	841
+1	842
+1	843
+1	844
+1	845
+1	846
+1	847
+1	848
+1	849
+1	850
+1	851
+1	852
+1	853
+1	854
+1	855
+1	856
+1	857
+1	858
+1	859
+1	860
+1	861
+1	862
+1	863
+1	864
+1	865
+1	866
+1	867
+1	868
+1	869
+1	870
+1	871
+1	872
+1	873
+1	874
+1	875
+1	876
+1	877
+1	878
+1	879
+1	880
+1	881
+1	882
+1	883
+1	884
+1	885
+1	886
+1	887
+1	888
+1	889
+1	890
+1	891
+1	892
+1	893
+1	894
+1	895
+1	896
+1	897
+1	898
+1	899
+1	900
+1	901
+1	902
+1	903
+1	904
+1	905
+1	906
+1	907
+1	908
+1	909
+1	910
+1	911
+1	912
+1	913
+1	914
+1	915
+1	916
+1	917
+1	918
+1	919
+1	920
+1	921
+1	922
+1	923
+1	924
+1	925
+1	926
+1	927
+1	928
+1	929
+1	930
+1	931
+1	932
+1	933
+1	934
+1	935
+1	936
+1	937
+1	938
+1	939
+1	940
+1	941
+1	942
+1	943
+1	944
+1	945
+1	946
+1	947
+1	948
+1	949
+1	950
+1	951
+1	952
+1	953
+1	954
+1	955
+1	956
+1	957
+1	958
+1	959
+1	960
+1	961
+1	962
+1	963
+1	964
+1	965
+1	966
+1	967
+1	968
+1	969
+1	970
+1	971
+1	972
+1	973
+1	974
+1	975
+1	976
+1	977
+1	978
+1	979
+1	980
+1	981
+1	982
+1	983
+1	984
+1	985
+1	986
+1	987
+1	988
+1	989
+1	990
+1	991
+1	992
+1	993
+1	994
+1	995
+1	996
+1	997
+1	998
+1	999
+1	1000
+1	1001
+1	1002
+1	1003
+1	1004
+1	1005
+1	1006
+1	1007
+1	1008
+1	1009
+1	1010
+1	1011
+1	1012
+1	1013
+1	1014
+1	1015
+1	1016
+1	1017
+1	1018
+1	1019
+1	1020
+1	1021
+1	1022
+1	1023
+1	1024
+1	1025
+1	1026
+1	1027
+1	1028
+1	1029
+1	1030
+1	1031
+1	1032
+1	1033
+1	1034
+1	1035
+1	1036
+1	1037
+1	1038
+1	1039
+1	1040
+1	1041
+1	1042
+1	1043
+1	1044
+1	1045
+1	1046
+1	1047
+1	1048
+1	1049
+1	1050
+1	1051
+1	1052
+1	1053
+1	1054
+1	1055
+1	1056
+1	1057
+1	1058
+1	1059
+1	1060
+1	1061
+1	1062
+1	1063
+1	1064
+1	1065
+1	1066
+1	1067
+1	1068
+1	1069
+1	1070
+1	1071
+1	1072
+1	1073
+1	1074
+1	1075
+1	1076
+1	1077
+1	1078
+1	1079
+1	1080
+1	1081
+1	1082
+1	1083
+1	1084
+1	1085
+1	1086
+1	1087
+1	1088
+1	1089
+1	1090
+1	1091
+1	1092
+1	1093
+1	1094
+1	1095
+1	1096
+1	1097
+1	1098
+1	1099
+1	1100
+1	1101
+1	1102
+1	1103
+1	1104
+1	1105
+1	1106
+1	1107
+1	1108
+1	1109
+1	1110
+1	1111
+1	1112
+1	1113
+1	1114
+1	1121
+1	1122
+1	1123
+1	1124
+1	1125
+1	1126
+1	1127
+1	1128
+1	1139
+1	1141
+1	1142
+1	1143
+1	1144
+1	1145
+1	1146
+1	1147
+1	1148
+1	1149
+1	1150
+1	1151
+1	1152
+1	1153
+1	1154
+1	1155
+1	1156
+1	1157
+1	1158
+1	1159
+1	1160
+1	1161
+1	1162
+1	1163
+1	1164
+1	1165
+1	1166
+1	1167
+1	1168
+1	1169
+1	1170
+1	1171
+1	1172
+1	1173
+1	1174
+1	1175
+1	1176
+1	1177
+1	1178
+1	1179
+1	1180
+1	1181
+1	1182
+1	1183
+1	1184
+1	1185
+1	1186
+1	1187
+1	1188
+1	1189
+1	1190
+1	1191
+1	1192
+1	1193
+1	1194
+1	1195
+1	1196
+1	1197
+1	1198
+1	1199
+1	1200
+1	1201
+1	1202
+1	1203
+1	1204
+1	1205
+1	1206
+1	1207
+1	1208
+1	1209
+1	1210
+1	1211
+1	1212
+1	1213
+1	1214
+1	1215
+1	1216
+1	1217
+1	1218
+1	1219
+1	1220
+1	1221
+1	1222
+1	1223
+1	1224
+1	1225
+1	1226
+1	1227
+1	1228
+1	1229
+1	1230
+1	1231
+1	1232
+1	1233
+1	1234
+1	1235
+1	1236
+1	1237
+1	1238
+1	1239
+1	1240
+1	1241
+1	1242
+1	1243
+1	1244
+1	1245
+1	1246
+1	1247
+1	1248
+1	1249
+1	1250
+1	1251
+1	1252
+1	1253
+1	1254
+1	1255
+1	1256
+1	1257
+1	1258
+1	1259
+1	1260
+1	1261
+1	1262
+1	1263
+1	1264
+1	1265
+1	1266
+1	1267
+1	1268
+1	1269
+1	1270
+1	1271
+1	1272
+\.
+
+
+--
+-- Data for Name: minijob; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.minijob (bemerkungen, dauerminuten, fahrerid, id, kalendertag1) FROM stdin;
+Nebenkostenabrechnung	30	3	1	2022-08-02
+\N	\N	3	2	\N
+Nebenkostenabrechnung	45	3	3	2022-08-03
+Nebenkostenabrechnung	20	3	4	2022-08-03
+Nebenkostenabrechnung	22	3	5	2022-08-04
+Nebenkostenabrechnung	20	3	6	2022-09-12
+Nebenkostenabrechnung	100	3	7	2022-08-16
+Nebenkostenabrechnung	38	3	8	2022-08-29
+Nebenkostenabrechnung	27	3	9	2022-08-31
+Vermietung	27	3	10	2022-09-04
+Vermietung	34	3	11	2022-09-07
+Vermietung	36	3	12	2022-09-12
+Vermietung	44	3	13	2022-09-20
+Nebenkosten	30	3	14	2022-10-12
+Nebenkosten	20	3	15	2022-10-13
+Nebenkosten	33	3	16	2022-10-14
+Nebenkosten	24	3	17	2022-10-15
+Nebenkosten	23	3	18	2022-10-14
+Nebenkosten gier Einsicht	45	3	19	2022-11-14
+grundsteuer	70	3	20	2022-10-11
+Einzug 212 1 OG rechts	45	3	21	2022-11-15
+Auszug / Einzug 212 1 OG rechts	33	3	22	2022-11-08
+Auszug / Einzug 212 1 OG rechts	23	3	23	2022-11-01
+Auszug / Einzug 210 2 OG links	25	3	24	2022-11-01
+Rauchmelder Test	22	3	25	2022-11-01
+Rauchmelder Test	23	3	26	2022-11-01
+\N	0	3	27	\N
+\N	27	3	28	\N
+\N	34	3	29	2022-12-05
+\N	43	3	30	2022-12-13
+\N	30	3	31	2022-12-02
+gier mieterhöhung	34	3	32	2022-12-21
+gier Mieterhöhung 	20	3	33	2023-01-02
+gier Mieterhöhung 	21	3	34	2023-01-02
+\N	0	3	35	\N
+Fenster 212 2 OG	20	3	36	2023-01-29
+Fenster 212 2 OG	23	3	37	2023-01-31
+Fenster 212 2 OG	40	3	38	2023-02-01
+Fenster 212 2 OG	37	3	39	2023-01-23
+Fenster 212 2 OG	35	3	40	2023-01-24
+Knipping Fenster einstellungen	25	3	41	2023-02-02
+Grünanlage oberhausen Erlaubnis	40	3	42	2023-02-06
+\N	20	3	43	2023-03-13
+Vermietung Dusch	20	3	44	2023-03-13
+Vermietung Dusch	23	3	45	2023-03-13
+Vermietung Dusch	24	3	46	2023-03-13
+Vermietung Dusch	26	3	47	2023-03-21
+Vermietung Dusch	25	3	48	2023-03-24
+Vermietung Dusch	36	3	49	2023-03-28
+\.
+
+
+--
+-- Data for Name: stammdaten; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.stammdaten (hausnummer, id, ort, plz, strasse) FROM stdin;
+3	1	Dinslaken	\N	Theodor-Storm-Str. 
+\N	2	Dinslaken	\N	\N
+\.
+
+
+--
+-- Data for Name: ziele; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.ziele (bezeichnung, id, ort, plz, strasse) FROM stdin;
+Home	2	Dinslaken	46537	Theodor-storm-str. 3
+FH Bocholt	3	Bocholt	46	Münsterstrasse 265
+HBZ 	4	Münster	\N	\N
+Iss köln	5	Köln	\N	\N
+KZV Düsseldorf	6	Düsseldorf	\N	\N
+Dinslaken -> Praxis -> zurück	1	Oberhausen	46047	Mellinghofer Strasse 210
+LABOR	7	Hattingen	\N	\N
+Fortbildung Joanna für Chirurgie in BINGEN am Rhein	8	Bingen am Rhein	\N	\N
+OrangedentaL	9	Dortmund	\N	\N
+DVT Morita	10	Frankfurt	\N	\N
+Hannover Wilseder Weg 29	11	\N	\N	\N
+\.
+
+
+--
+-- Name: fahrer_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.fahrer_seq', 3, true);
+
+
+--
+-- Name: fahrt_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.fahrt_seq', 1272, true);
+
+
+--
+-- Name: minijob_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.minijob_seq', 49, true);
+
+
+--
+-- Name: stammdaten_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.stammdaten_seq', 2, true);
+
+
+--
+-- Name: ziele_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.ziele_seq', 11, true);
+
+
+--
+-- Name: auto idx_18122_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.auto
+    ADD CONSTRAINT idx_18122_primary PRIMARY KEY (id);
+
+
+--
+-- Name: fahrer idx_18131_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrer
+    ADD CONSTRAINT idx_18131_primary PRIMARY KEY (id);
+
+
+--
+-- Name: fahrerstammdaten idx_18137_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrerstammdaten
+    ADD CONSTRAINT idx_18137_primary PRIMARY KEY (fahrerid, stammdatenid);
+
+
+--
+-- Name: fahrt idx_18140_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrt
+    ADD CONSTRAINT idx_18140_primary PRIMARY KEY (id);
+
+
+--
+-- Name: fahrtfahrer idx_18146_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrtfahrer
+    ADD CONSTRAINT idx_18146_primary PRIMARY KEY (fahrerid, fahrtid);
+
+
+--
+-- Name: stammdaten idx_18149_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.stammdaten
+    ADD CONSTRAINT idx_18149_primary PRIMARY KEY (id);
+
+
+--
+-- Name: ziele idx_18155_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ziele
+    ADD CONSTRAINT idx_18155_primary PRIMARY KEY (id);
+
+
+--
+-- Name: _dbupdater idx_18161_primary; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public._dbupdater
+    ADD CONSTRAINT idx_18161_primary PRIMARY KEY (modelname);
+
+
+--
+-- Name: minijob minijob_pk; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.minijob
+    ADD CONSTRAINT minijob_pk PRIMARY KEY (id);
+
+
+--
+-- Name: idx_18131_fahrer_autoid_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18131_fahrer_autoid_id_fk ON public.fahrer USING btree (autoid);
+
+
+--
+-- Name: idx_18137_fahrerstammdaten_stammdatenid_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18137_fahrerstammdaten_stammdatenid_id_fk ON public.fahrerstammdaten USING btree (stammdatenid);
+
+
+--
+-- Name: idx_18140_fahrt_autoid_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18140_fahrt_autoid_id_fk ON public.fahrt USING btree (autoid);
+
+
+--
+-- Name: idx_18140_fahrt_zieleid1_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18140_fahrt_zieleid1_id_fk ON public.fahrt USING btree (zieleid1);
+
+
+--
+-- Name: idx_18140_fahrt_zieleid_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18140_fahrt_zieleid_id_fk ON public.fahrt USING btree (zieleid);
+
+
+--
+-- Name: idx_18146_fahrtfahrer_fahrtid_id_fk; Type: INDEX; Schema: public; Owner: postgres
+--
+
+CREATE INDEX idx_18146_fahrtfahrer_fahrtid_id_fk ON public.fahrtfahrer USING btree (fahrtid);
+
+
+--
+-- Name: fahrer fahrer_autoid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrer
+    ADD CONSTRAINT fahrer_autoid_id_fk FOREIGN KEY (autoid) REFERENCES public.auto(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrerstammdaten fahrerstammdaten_fahrerid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrerstammdaten
+    ADD CONSTRAINT fahrerstammdaten_fahrerid_id_fk FOREIGN KEY (fahrerid) REFERENCES public.fahrer(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrerstammdaten fahrerstammdaten_stammdatenid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrerstammdaten
+    ADD CONSTRAINT fahrerstammdaten_stammdatenid_id_fk FOREIGN KEY (stammdatenid) REFERENCES public.stammdaten(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrt fahrt_autoid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrt
+    ADD CONSTRAINT fahrt_autoid_id_fk FOREIGN KEY (autoid) REFERENCES public.auto(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrt fahrt_zieleid1_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrt
+    ADD CONSTRAINT fahrt_zieleid1_id_fk FOREIGN KEY (zieleid1) REFERENCES public.ziele(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrt fahrt_zieleid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrt
+    ADD CONSTRAINT fahrt_zieleid_id_fk FOREIGN KEY (zieleid) REFERENCES public.ziele(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrtfahrer fahrtfahrer_fahrerid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrtfahrer
+    ADD CONSTRAINT fahrtfahrer_fahrerid_id_fk FOREIGN KEY (fahrerid) REFERENCES public.fahrer(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: fahrtfahrer fahrtfahrer_fahrtid_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.fahrtfahrer
+    ADD CONSTRAINT fahrtfahrer_fahrtid_id_fk FOREIGN KEY (fahrtid) REFERENCES public.fahrt(id) ON UPDATE RESTRICT ON DELETE RESTRICT;
+
+
+--
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: postgres
+--
+
+GRANT ALL ON SCHEMA public TO profjens;
+
+
+--
+-- PostgreSQL database dump complete
+--
+

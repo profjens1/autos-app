@@ -1,0 +1,33 @@
+package com.example.autos.util;
+
+import com.example.autos.model.Fahrt;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Component;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
+
+import java.io.IOException;
+import java.io.OutputStream;
+
+@Component
+public class FahrtPdfExporter {
+    private final SpringTemplateEngine templateEngine;
+
+    public FahrtPdfExporter(SpringTemplateEngine templateEngine) {
+        this.templateEngine = templateEngine;
+    }
+
+    public void export(OutputStream os, Page<Fahrt> fahrten) throws IOException {
+        Context context = new Context();
+        context.setVariable("fahrten", fahrten.getContent());
+
+        String html = templateEngine.process("pdf/fahrten-pdf", context);
+
+        PdfRendererBuilder builder = new PdfRendererBuilder();
+        builder.useFastMode();
+        builder.withHtmlContent(html, "");
+        builder.toStream(os);
+        builder.run();
+    }
+}

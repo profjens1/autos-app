@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fahrtenliste</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 8px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+<h2>Fahrtenliste</h2>
+<table>
+  <thead>
+  <tr>
+    <th>Startzeit</th>
+    <th>Anlass</th>
+    <th>Kilometer</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="fahrt : ${fahrten}">
+    <td th:text="${#temporals.format(fahrt.startzeit, 'dd.MM.yyyy')}">01.01.2024</td>
+    <td th:text="${fahrt.anlass}">Besuch</td>
+    <td th:text="${fahrt.kmGesamt}">Kilometer</td>
+  </tr>
+  </tbody>
+</table>
+</body>
+</html>

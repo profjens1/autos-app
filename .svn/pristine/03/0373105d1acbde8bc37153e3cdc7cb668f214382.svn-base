@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Fahrtenliste</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container mt-5">
+  <h1 class="mb-4">Fahrten</h1>
+  <nav>
+    <a href="/">🏠 Home</a> |
+    <a href="/fahrten/new">➕ Neue Fahrt</a> |
+    <a href="/fahrten/export?year=2025&typ=Privat&...">📄 PDF Export</a>
+  </nav>
+
+  <!-- Filterformular -->
+  <form method="get" action="/fahrten">
+    <label for="year">Jahr:</label>
+    <select name="year" id="year" onchange="this.form.submit()">
+      <option value="">Alle</option>
+      <th:block th:each="y : ${jahre}">
+        <option th:value="${y}" th:text="${y}" th:selected="${y == year}">2025</option>
+      </th:block>
+    </select>
+  </form>
+  <form method="get" action="/fahrten">
+    <div class="col-md-4">
+      <label for="typ" class="form-label">Typ:</label>
+      <select id="typ" name="typ" class="form-select" onchange="this.form.submit()">
+        <option value="">Alle</option>
+        <option th:each="i : ${#numbers.sequence(0, @constants.meinFahrtStati.length - 1)}"
+                th:value="${i}"
+                th:text="${@constants.meinFahrtStati[i]}"
+                th:selected="${i} == ${typ}">Typ</option>
+      </select>
+    </div>
+  </form>
+
+
+
+  <!-- Tabelle -->
+  <div th:if="${fahrten != null and !fahrten.empty}">
+    <div class="mb-3"><strong>Debug:</strong> <pre th:text="${fahrten}">[No Data]</pre></div>
+    <table class="table table-striped table-hover">
+      <thead class="table-dark">
+      <tr>
+        <th>Auto</th>
+        <th>Ziel</th>
+        <th>Startzeit</th>
+        <th>Ankunftszeit</th>
+        <th>Anlass</th>
+        <th>KM Start</th>
+        <th>KM Ende</th>
+        <th>KM Gesamt</th>
+        <th>...</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="fahrt : ${fahrten}">
+        <td th:text="${@constants.meinFahrtStati[fahrt.typ]}">Typ-Label</td>
+        <td th:text="${fahrt.auto != null ? fahrt.auto.kennzeichen : '–'}">Auto</td>
+        <td th:text="${fahrt.ziel != null ? fahrt.ziel.bezeichnung : '–'}">Ziel</td>
+        <td th:text="${#temporals.format(fahrt.startzeit, 'yyyy-MM-dd HH:mm')}">Startzeit</td>
+        <td th:text="${#temporals.format(fahrt.ankunftszeit, 'yyyy-MM-dd HH:mm')}">Ankunft</td>
+        <td th:text="${fahrt.anlass}">Anlass</td>
+        <td th:text="${fahrt.kmStart}">Start</td>
+        <td th:text="${fahrt.kmEnde}">Ende</td>
+        <td th:text="${fahrt.kmGesamt}">Gesamt</td>
+        <td>
+          <a th:href="@{'/fahrten/edit/' + ${fahrt.id}}">✏️</a>
+          <form th:action="@{'/fahrten/delete/' + ${fahrt.id}}" method="post" style="display:inline;">
+            <button type="submit" onclick="return confirm('Wirklich löschen?')">🗑️</button>
+          </form>
+        </td>
+
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div th:if="${fahrten == null or fahrten.empty}" class="alert alert-warning">
+    Keine Fahrten gefunden.
+  </div>
+
+
+  <a href="/" class="btn btn-secondary mt-3">Zurück</a>
+</div>
+</body>
+</html>

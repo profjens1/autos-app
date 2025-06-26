@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Fahrtenliste</title>
+
+  <!-- Bootstrap-like inline styles (Flying Saucer does not load external CSS well) -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      margin: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #444;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .small {
+      font-size: 11px;
+    }
+
+  </style>
+</head>
+<body>
+
+<h2>Fahrtenübersicht</h2>
+
+<table>
+  <thead>
+  <tr>
+    <th>ID</th>
+    <th>Anlass</th>
+    <th>Startzeit</th>
+    <th>Ankunft</th>
+    <th>KM Start</th>
+    <th>KM Ende</th>
+    <th>KM Gesamt</th>
+    <th>Auto</th>
+    <th>Ziel</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="fahrt : ${fahrten}">
+    <td th:text="${fahrt.id}">1</td>
+    <td th:text="${fahrt.anlass}">Dienstfahrt</td>
+    <td th:text="${#temporals.format(fahrt.startzeit, 'yyyy-MM-dd HH:mm')}">Start</td>
+    <td th:text="${#temporals.format(fahrt.ankunftszeit, 'yyyy-MM-dd HH:mm')}">Ankunft</td>
+    <td th:text="${fahrt.kmStart}">10</td>
+    <td th:text="${fahrt.kmEnde}">20</td>
+    <td th:text="${fahrt.kmGesamt}">10</td>
+    <td th:text="${fahrt.auto != null ? fahrt.auto.marke + ' ' + fahrt.auto.modell : '—'}">Auto</td>
+    <td th:text="${fahrt.ziel != null ? fahrt.ziel.bezeichnung : '—'}">Berlin</td>
+  </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

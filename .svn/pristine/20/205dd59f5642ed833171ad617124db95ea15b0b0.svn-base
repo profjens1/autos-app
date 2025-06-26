@@ -1,0 +1,83 @@
+package com.example.autos.util;
+
+import com.example.autos.model.Fahrt;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.*;
+
+import org.springframework.data.domain.Page;
+
+import java.awt.Color;
+import java.io.OutputStream;
+import java.io.IOException;
+import java.util.List;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FahrtPdfExporter {
+
+    public void export(OutputStream outputStream, Page<Fahrt> fahrtenPage, Integer typIndex, String[] typLabels) throws IOException {
+        List<Fahrt> fahrten = fahrtenPage.getContent();
+
+        Document document = new Document(PageSize.A4);
+        PdfWriter.getInstance(document, outputStream);
+        document.open();
+
+        // Title
+        Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16);
+        String typName = (typIndex != null && typIndex >= 0 && typIndex < typLabels.length)
+                ? typLabels[typIndex]
+                : "Alle Typen";
+
+        Paragraph title = new Paragraph("Fahrtenliste – " + typName, titleFont);
+        title.setAlignment(Element.ALIGN_CENTER);
+        title.setSpacingAfter(15);
+        document.add(title);
+
+        // Table setup
+        PdfPTable table = new PdfPTable(2);
+        table.setWidthPercentage(100);
+        table.setWidths(new float[]{4f, 2f});
+        table.setSpacingBefore(10f);
+        table.setSpacingAfter(10f);
+
+        Font headerFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12);
+        Font cellFont = FontFactory.getFont(FontFactory.HELVETICA, 11);
+
+        // Header row
+        PdfPCell head1 = new PdfPCell(new Phrase("Anlass", headerFont));
+        PdfPCell head2 = new PdfPCell(new Phrase("KM Gesamt", headerFont));
+        head1.setBackgroundColor(Color.LIGHT_GRAY);
+        head2.setBackgroundColor(Color.LIGHT_GRAY);
+        table.addCell(head1);
+        table.addCell(head2);
+
+        int summeKm = 0;
+
+        // Table rows
+        for (Fahrt fahrt : fahrten) {
+            String anlass = fahrt.getAnlass() != null ? fahrt.getAnlass() : "";
+            int km = fahrt.getKmGesamt() != null ? fahrt.getKmGesamt() : 0;
+
+            table.addCell(new Phrase(anlass, cellFont));
+            table.addCell(new Phrase(String.valueOf(km), cellFont));
+
+            summeKm += km;
+        }
+
+        // Sum row
+        PdfPCell totalLabel = new PdfPCell(new Phrase("GESAMT", headerFont));
+        totalLabel.setColspan(1);
+        totalLabel.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        totalLabel.setBackgroundColor(Color.YELLOW);
+
+        PdfPCell totalValue = new PdfPCell(new Phrase(String.valueOf(summeKm), headerFont));
+        totalValue.setHorizontalAlignment(Element.ALIGN_RIGHT);
+        totalValue.setBackgroundColor(Color.YELLOW);
+
+        table.addCell(totalLabel);
+        table.addCell(totalValue);
+
+        document.add(table);
+        document.close();
+    }
+}

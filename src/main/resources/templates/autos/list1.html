@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Auto List</title>
+</head>
+<body>
+<h2>Autos</h2>
+
+<form method="get" th:action="@{/autos}">
+    <input type="text" name="keyword" placeholder="Search by make" />
+    <button type="submit">Search</button>
+</form>
+
+<table border="1">
+    <tr>
+        <th>Kennzeichen</th>
+        <th>Make</th>
+        <th>Model</th>
+        <th>Year</th>
+        <th>Actions</th>
+    </tr>
+    <tr th:each="auto : ${autos}">
+        <td th:text="${auto.kennzeichen}">Kennzeichen</td>
+        <td th:text="${auto.make}">Make</td>
+        <td th:text="${auto.model}">Model</td>
+        <td th:text="${auto.year != null ? auto.year : 'n/a'}">Year</td>
+        <td>
+            <a th:href="@{/autos/edit/{id}(id=${auto.id})}">Edit</a> |
+            <a th:href="@{/autos/delete/{id}(id=${auto.id})}">Delete</a>
+        </td>
+    </tr>
+</table>
+
+<p><a th:href="@{/autos/edit/0}">Add New Auto</a></p>
+</body>
+</html>

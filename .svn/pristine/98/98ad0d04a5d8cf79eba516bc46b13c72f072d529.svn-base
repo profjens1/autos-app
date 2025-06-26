@@ -1,0 +1,10 @@
+# Database settings
+POSTGRES_DB=autosdb
+POSTGRES_USER=autosuser
+POSTGRES_PASSWORD=secret123
+
+# App settings
+SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/autosdb
+SPRING_DATASOURCE_USERNAME=autosuser
+SPRING_DATASOURCE_PASSWORD=secret123
+SPRING_SERVER_PORT=8081
