@@ -1,65 +1,63 @@
-# ========================================
-# 🌱 Java & Spring Boot
-# ========================================
+# ================================
+# ☕ Java / Maven / Spring Boot
+# ================================
 /target/
-!.mvn/wrapper/maven-wrapper.jar
-**/logs/
-*.log
-hs_err_pid*
 *.class
+*.log
+*.tmp
+hs_err_pid*
 
-# IntelliJ IDEA / Eclipse / VSCode
+# Maven
+.mvn/
+!**/mvn/wrapper/maven-wrapper.jar
+.settings/
+dependency-reduced-pom.xml
+
+# ================================
+# 🐘 Flyway
+# ================================
+# Ignore compiled SQL or generated files
+flyway.conf
+flyway-output.log
+flyway-report.html
+
+# ================================
+# 🐳 Docker & Docker Compose
+# ================================
+*.tar
+*.bak
+*.sql
+.docker/
+docker-compose.override.yml
+.env
+*.env
+
+# Docker volumes & data
+**/db-data/
+**/pgadmin-data/
+**/grafana-data/
+
+# ================================
+# 🧠 IDEs & Editors
+# ================================
 .idea/
 *.iml
 *.ipr
 *.iws
-*.classpath
-*.project
 .vscode/
-
-# ========================================
-# 🔐 Environment & Secrets
-# ========================================
-.env
-*.env
-.env.*
-
-# ========================================
-# 🐳 Docker & Compose
-# ========================================
-autos-app.tar
-*.bak
-*.tar
-docker-compose.override.yml
-
-# Docker files from container context
-**/.DS_Store
-**/tmp/
-**/cache/
-**/docker-data/
-**/db-data/
-**/grafana-data/
-**/pgadmin-data/
-
-# ========================================
-# ⚙️ Build tools
-# ========================================
-/build/
-out/
-.gradle/
-!gradle-wrapper.jar
-
-# ========================================
-# 💾 Database Dumps
-# ========================================
-*.sql
-*.bak
-*.dump
-
-# ========================================
-# 🚫 OS junk
-# ========================================
 *.swp
 *~
+
+# ================================
+# 📦 Build & CI Tools
+# ================================
+/build/
+.gradle/
+out/
+!gradle-wrapper.jar
+
+# ================================
+# 💻 OS & Miscellaneous
+# ================================
 .DS_Store
 Thumbs.db
