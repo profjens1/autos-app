@@ -1,0 +1,65 @@
+# ========================================
+# 🌱 Java & Spring Boot
+# ========================================
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+**/logs/
+*.log
+hs_err_pid*
+*.class
+
+# IntelliJ IDEA / Eclipse / VSCode
+.idea/
+*.iml
+*.ipr
+*.iws
+*.classpath
+*.project
+.vscode/
+
+# ========================================
+# 🔐 Environment & Secrets
+# ========================================
+.env
+*.env
+.env.*
+
+# ========================================
+# 🐳 Docker & Compose
+# ========================================
+autos-app.tar
+*.bak
+*.tar
+docker-compose.override.yml
+
+# Docker files from container context
+**/.DS_Store
+**/tmp/
+**/cache/
+**/docker-data/
+**/db-data/
+**/grafana-data/
+**/pgadmin-data/
+
+# ========================================
+# ⚙️ Build tools
+# ========================================
+/build/
+out/
+.gradle/
+!gradle-wrapper.jar
+
+# ========================================
+# 💾 Database Dumps
+# ========================================
+*.sql
+*.bak
+*.dump
+
+# ========================================
+# 🚫 OS junk
+# ========================================
+*.swp
+*~
+.DS_Store
+Thumbs.db
