@@ -61,3 +61,18 @@ out/
 # ================================
 .DS_Store
 Thumbs.db
+
+# --- Ergänzt 29.08.2026 ---
+# SVN-Arbeitskopie: gehoert nicht in die Git-Historie (145 Dateien Rauschen)
+.svn/
+
+# Datenbank-Abzuege und Docker-Image-Exporte.
+# ACHTUNG: autosdb.tar.gz und die Datei "profjens@js-fb5.w-hs.de" (entstanden
+# durch ein scp ohne Doppelpunkt) enthalten den kompletten PostgreSQL-
+# Datenordner mit personenbezogenen Daten. Dieses Repository ist OEFFENTLICH.
+*.tar
+*.tar.gz
+profjens@*
+
+# Belegarchiv, falls es je lokal liegt
+fahrzeugbelege/

@@ -37,154 +37,176 @@ import com.example.autos.util.Constants;
 @RequestMapping("/fahrten")
 public class FahrtController {
 
+    @GetMapping("/")
+    public String home() {
+        return "index";
+    }
+
     private static final Logger log = LoggerFactory.getLogger(FahrtController.class);
 
     private final FahrtRepository fahrtRepo;
     private final AutoRepository autoRepo;
     private final ZieleRepository zielRepo;
-    private final SpringTemplateEngine templateEngine;
-    private final FahrtPdfExporter fahrtPdfExporter;
     private final FahrtService fahrtService;
     private final AutoService autoService;
     private final ZielService zielService;
+
+    // Optional components
+    private SpringTemplateEngine templateEngine;
+    private FahrtPdfExporter fahrtPdfExporter;
 
     @Autowired
     public FahrtController(FahrtRepository fahrtRepo,
                            AutoRepository autoRepo,
                            ZieleRepository zielRepo,
-                           SpringTemplateEngine templateEngine,
-                           FahrtPdfExporter fahrtPdfExporter,
                            AutoService autoService,
                            ZielService zielService,
                            FahrtService fahrtService) { // 🔥 Hinzugefügt) {
         this.fahrtRepo = fahrtRepo;
         this.autoRepo = autoRepo;
         this.zielRepo = zielRepo;
-        this.templateEngine = templateEngine;
-        this.fahrtPdfExporter = fahrtPdfExporter;
         this.fahrtService = fahrtService;
         this.zielService = zielService;
         this.autoService = autoService;
     }
+    @Autowired(required = false)
+    public void setTemplateEngine(SpringTemplateEngine templateEngine) {
+        this.templateEngine = templateEngine;
+    }
+
+    @Autowired(required = false)
+    public void setFahrtPdfExporter(FahrtPdfExporter exporter) {
+        this.fahrtPdfExporter = exporter;
+    }
 
     @GetMapping
-    public String listFahrten(Model model,
-                              HttpSession session,
-                              @RequestParam(defaultValue = "0") int page,
-                              @RequestParam(defaultValue = "10") Integer size,
-                              @RequestParam(value = "year", required = false) Integer yearParam,
-                              @RequestParam(value = "typ", required = false) Integer typFahrt,
-                              @RequestParam(defaultValue = "startzeit") String dateField,
-                              @RequestParam(defaultValue = "startzeit") String sort,
-                              @RequestParam(defaultValue = "desc") String order) {
+    public String listFahrten(
+            Model model,
+            HttpSession session,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer typ,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size,
+            @RequestParam(defaultValue = "startzeit") String sort,
+            @RequestParam(defaultValue = "desc") String order
+    ) {
 
-        List<Fahrt> fahrten = new ArrayList<>(); // Initialisierung
+        // -------------------------------------------------
+        // 1️⃣ Default-Jahr ermitteln
+        // -------------------------------------------------
+        if (year == null) {
+            year = (Integer) session.getAttribute("year");
+        }
+        if (year == null) {
+            year = Year.now().getValue();   // ✅ DEFAULT
+        }
 
-        // 🧠 Load from session if missing in request
-        if (yearParam == null) yearParam = (Integer) session.getAttribute("year");
-        if (typFahrt == null) typFahrt = (Integer) session.getAttribute("typ");
-        if (size == null) size = (Integer) session.getAttribute("size");
-
-        // 🕓 If still null, set default year = current
-        if (yearParam == null) yearParam = LocalDate.now().getYear();
-        if (size == null) size = 25;
-
-        // 💾 Save current values back to session
-        session.setAttribute("year", yearParam);
-        session.setAttribute("typ", typFahrt);
+        // Session aktualisieren
+        session.setAttribute("year", year);
+        session.setAttribute("typ", typ);
         session.setAttribute("size", size);
 
+        // -------------------------------------------------
+        // 2️⃣ Jahre für Dropdown (dynamisch!)
+        // -------------------------------------------------
+        int currentYear = Year.now().getValue();
 
-        // Falls kein Jahr angegeben wurde → aktuelles Jahr verwenden
-        Page<Fahrt> fahrtenPage = null;
-        if (yearParam != null) {
-            ZonedDateTime from = LocalDate.of(yearParam, 1, 1).atStartOfDay(ZoneId.of("Europe/Berlin")).withZoneSameInstant(ZoneOffset.UTC);
-            ZonedDateTime to = from.plusYears(1);
-            fahrtenPage = fahrtService.findFahrtenByYear(from, to);
-        }
+        List<Integer> jahre = java.util.stream.IntStream
+                .rangeClosed(2020, currentYear + 2)
+                .boxed()
+                .sorted(java.util.Comparator.reverseOrder())
+                .toList();
 
-        Integer year = (yearParam != null) ? yearParam : Year.now().getValue();
+        model.addAttribute("jahre", jahre);
         model.addAttribute("year", year);
+        model.addAttribute("typ", typ);
 
-        Sort.Direction direction = order.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(Math.max(0, page), size, Sort.by(direction, sort));
+        // -------------------------------------------------
+        // 3️⃣ Paging & Sortierung
+        // -------------------------------------------------
+        Sort.Direction direction =
+                order.equalsIgnoreCase("asc")
+                        ? Sort.Direction.ASC
+                        : Sort.Direction.DESC;
 
-        ZonedDateTime from = null;
-        ZonedDateTime to = null;
-        ZoneId berlin = ZoneId.of("Europe/Berlin");
+        Pageable pageable = PageRequest.of(
+                Math.max(page, 0),
+                size,
+                Sort.by(direction, sort)
+        );
 
+        // -------------------------------------------------
+        // 4️⃣ Daten laden
+        // -------------------------------------------------
+        Page<Fahrt> fahrtenPage;
 
-        from = LocalDate.of(year, 1, 1)
-                .atStartOfDay(berlin)
-                .withZoneSameInstant(ZoneOffset.UTC);  // 🧠 Umrechnung in UTC
-
-        to = LocalDate.of(year, 12, 31)
-                .atTime(23, 59, 59)
-                .atZone(berlin)
-                .withZoneSameInstant(ZoneOffset.UTC);  // 🧠 Umrechnung in UTC
-
-        log.info("Filterzeitraum: von {} bis {}, dateField={}", from, to, dateField);
-
-        log.info("==== ZEITRAUM-FILTER ====");
-        log.info("FROM: {} ({})", from, from.withZoneSameInstant(berlin));
-        log.info("TO  : {} ({})", to, to.withZoneSameInstant(berlin));
-        log.info("==== END ====");
-
-        Page<Fahrt> fahrtPage;
-
-        if (typFahrt != null) {
-            fahrtPage = fahrtRepo.findByStartzeitYearAndTyp(year, typFahrt, pageable);
-        } else if (year != null) {
-            fahrtPage = fahrtRepo.findByStartzeitYear(year, pageable);
-        } else if (typFahrt != null) {
-            fahrtPage = fahrtRepo.findByTyp(typFahrt, pageable);
+        if (typ != null) {
+            fahrtenPage = fahrtRepo.findByStartzeitYearAndTyp(year, typ, pageable);
         } else {
-            fahrtPage = fahrtRepo.findAll(pageable);
+            fahrtenPage = fahrtRepo.findByStartzeitYear(year, pageable);
         }
 
-        if (fahrtPage.isEmpty()) {
-            log.warn("⚠️ Keine Fahrten im angegebenen Zeitraum.");
-        }
-
-        fahrtPage.forEach(f -> log.info("Fahrt ID {}: {} – {}", f.getId(), f.getStartzeit(), f.getAnkunftszeit()));
-
-        model.addAttribute("fahrtenPage", fahrtPage); // ✅ this line is required
-        model.addAttribute("jahre", fahrtService.findDistinctYears());
-        model.addAttribute("typ", typFahrt);
-        model.addAttribute("fahrten", fahrtPage);
-        model.addAttribute("year", year);
+        // -------------------------------------------------
+        // 5️⃣ Model
+        // -------------------------------------------------
+        model.addAttribute("fahrtenPage", fahrtenPage);
         model.addAttribute("sort", sort);
         model.addAttribute("order", order);
-        model.addAttribute("dateField", dateField);
-        model.addAttribute("jahre", List.of(2025, 2024, 2023, 2022, 2021, 2020)); // oder dynamisch berechnen
-        model.addAttribute("typen", Constants.meinFahrtStati);  // 👈 Use your existing constant
-
-        return "fahrten/list"; // ggf. anpassen
-    }
-    @GetMapping("/fahrten")
-    public String listFahrten(Model model) {
-        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Europe/Berlin"));
-        ZonedDateTime from = now.minusMonths(1);
-        ZonedDateTime to = now.plusDays(3);
-
-        List<Fahrt> fahrten = fahrtService.fetchRecentFahrten(from, to);
-        model.addAttribute("fahrtenPage", fahrten); // ✅ this line is required
-        model.addAttribute("fahrten", fahrten); // simple List<Fahrt>
-        model.addAttribute("jahre", fahrtService.findDistinctYears()); // in case dropdown remains
-        model.addAttribute("year", null);
-        model.addAttribute("dateField", "startzeit"); // optional if not filtering
+        model.addAttribute("typen", Constants.meinFahrtStati);
 
         return "fahrten/list";
     }
+
+
     @GetMapping("/new")
     public String createForm(Model model) {
-        FahrtDto fahrtDto = new FahrtDto();
-        model.addAttribute("fahrtDto", new FahrtDto()); // <<< wichtig
+
+        FahrtDto dto = new FahrtDto();
+
+        // -----------------------------------------
+        // 1️⃣ Typ DEFAULT = Vermietung
+        // -----------------------------------------
+        int defaultTyp = 2; // 👈 Index von "Vermietung"
+        dto.setTyp(defaultTyp);
+
+        // -----------------------------------------
+        // 2️⃣ Anlass vom letzten Eintrag
+        // -----------------------------------------
+        fahrtRepo.findTopByOrderByStartzeitDesc()
+                .ifPresent(last -> dto.setAnlass(last.getAnlass()));
+
+        // -----------------------------------------
+        // 3️⃣ Startdatum = heute
+        // -----------------------------------------
+        dto.setStartzeit(LocalDate.now());
+
+        // -----------------------------------------
+        // 4️⃣ Kilometer DEFAULT = 49
+        // -----------------------------------------
+        fahrtRepo.findTopByOrderByStartzeitDesc()
+                .ifPresentOrElse(
+                        last -> dto.setKmStart(last.getKmEnde()),
+                        () -> dto.setKmStart(49) // Fallback, falls noch keine Fahrt existiert
+                );
+
+
+        // -----------------------------------------
+        // 5️⃣ Ziel DEFAULT = Oberhausen
+        // -----------------------------------------
+        zielRepo.findByOrtIgnoreCase("Oberhausen")
+                .ifPresent(ziel -> dto.setZielId(ziel.getId()));
+
+        // -----------------------------------------
+        // Model
+        // -----------------------------------------
+        model.addAttribute("fahrtDto", dto);
         model.addAttribute("autos", autoRepo.findAll());
         model.addAttribute("ziele", zielRepo.findAll());
-        model.addAttribute("typen", Constants.meinFahrtStati); // 👈 Add this
+        model.addAttribute("typen", Constants.meinFahrtStati);
+
         return "fahrten/form";
     }
+
 
     @GetMapping("/edit/{id}")
     public String editFahrtForm(@PathVariable Long id, Model model) {
@@ -203,8 +225,8 @@ public class FahrtController {
         dto.setKmStart(fahrt.getKmStart());
         dto.setKmEnde(fahrt.getKmEnde());
         dto.setKmGesamt(fahrt.getKmGesamt());
-        dto.setStartzeit(fahrt.getStartzeit().toLocalDateTime()); // ✅
-        dto.setAnkunftszeit(fahrt.getAnkunftszeit().toLocalDateTime()); // ✅
+        dto.setStartzeit(fahrt.getStartzeit().toLocalDate()); // ✅
+        dto.setAnkunftszeit(fahrt.getAnkunftszeit().toLocalDate()); // ✅
         if (fahrt.getAuto() != null) {
             dto.setAutoId(fahrt.getAuto().getId());
         }
@@ -278,7 +300,7 @@ public class FahrtController {
         response.setContentType("application/pdf");
         response.setHeader("Content-Disposition", "attachment; filename=fahrten.pdf");
 
-        FahrtPdfExporter.export(response.getOutputStream(), fahrten, typ, Constants.meinFahrtStati);
+        fahrtPdfExporter.export(response.getOutputStream(), fahrten, typ, Constants.meinFahrtStati);
     }
 
 }

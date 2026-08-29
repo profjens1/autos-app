@@ -17,7 +17,7 @@ public class FahrtPdfExporter {
 
     private static final DateTimeFormatter dtf = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    public static void export(OutputStream out, List<Fahrt> fahrten, Integer typ, String[] meinFahrtStati) {
+    public void export(OutputStream out, List<Fahrt> fahrten, Integer typ, String[] meinFahrtStati) {
         Document document = new Document(PageSize.A4);
         try {
             PdfWriter.getInstance(document, out);

@@ -3,7 +3,9 @@ package com.example.autos.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import org.hibernate.validator.constraints.NotBlank;
+import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class FahrtDto {
@@ -14,19 +16,16 @@ public class FahrtDto {
     @NotNull(message = "Kilometerstand (Start) ist erforderlich")
     @Min(value = 0, message = "Km-Start darf nicht negativ sein")
     private Integer kmStart;
-
-    @NotNull(message = "Kilometerstand (Ende) ist erforderlich")
-    @Min(value = 0, message = "Km-Ende darf nicht negativ sein")
     private Integer kmEnde;
 
     private Integer kmGesamt; // optional berechnet?
 
-    @NotNull(message = "Startzeit ist erforderlich")
-    private LocalDateTime startzeit;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startzeit;
 
-    private LocalDateTime ankunftszeit;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private LocalDate ankunftszeit;
 
-    @NotNull(message = "Ein Auto muss ausgewählt werden")
     private Long autoId;
 
     private Long zielId; // optional
@@ -52,11 +51,11 @@ public class FahrtDto {
     public Integer getKmGesamt() { return kmGesamt; }
     public void setKmGesamt(Integer kmGesamt) { this.kmGesamt = kmGesamt; }
 
-    public LocalDateTime getStartzeit() { return startzeit; }
-    public void setStartzeit(LocalDateTime startzeit) { this.startzeit = startzeit; }
+    public LocalDate getStartzeit() { return startzeit; }
+    public void setStartzeit(LocalDate startzeit) { this.startzeit = startzeit; }
 
-    public LocalDateTime getAnkunftszeit() { return ankunftszeit; }
-    public void setAnkunftszeit(LocalDateTime ankunftszeit) { this.ankunftszeit = ankunftszeit; }
+    public LocalDate getAnkunftszeit() { return ankunftszeit; }
+    public void setAnkunftszeit(LocalDate ankunftszeit) { this.ankunftszeit = ankunftszeit; }
 
     public Long getAutoId() { return autoId; }
     public void setAutoId(Long autoId) { this.autoId = autoId; }

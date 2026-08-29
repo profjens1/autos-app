@@ -164,6 +164,13 @@
             <version>1.19.3</version>
             <scope>test</scope>
         </dependency>
+        <!-- Actuator: registriert /actuator/**. Ohne dieses Starter-Artefakt sind
+             saemtliche management.*-Properties wirkungslos und micrometer-registry-prometheus
+             allein exponiert KEINEN /actuator/prometheus-Endpunkt. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>

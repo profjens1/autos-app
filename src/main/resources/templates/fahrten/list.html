@@ -9,8 +9,8 @@
 <div class="container mt-5">
   <h1 class="mb-4">Fahrten</h1>
   <div class="mt-3">
-    <a href="/" class="btn btn-outline-primary me-2">🏠 Home</a>
-    <a href="/fahrten/new" class="btn btn-outline-success">➕ Neue Fahrt</a>
+    <a th:href="@{/}" class="btn btn-outline-primary me-2">🏠 Home</a>
+    <a th:href="@{/fahrten/new}" class="btn btn-outline-success">➕ Neue Fahrt</a>
     <a th:href="@{'/fahrten/export'(year=${year}, typ=${typ})}">📄 PDF Export</a>
   </div>
   <div th:if="${successMessage}" class="alert alert-success" role="alert">
@@ -18,7 +18,7 @@
   </div>
 
   <!-- Filterformular -->
-  <form method="get" action="/fahrten" class="row g-3 mb-4">
+  <form method="get" th:action="@{/fahrten}" class="row g-3 mb-4">
     <div class="col-md-3">
       <label for="year" class="form-label">Jahr:</label>
       <select name="year" id="year" class="form-select" onchange="this.form.submit()">
@@ -118,7 +118,7 @@
     Keine Fahrten gefunden.
   </div>
 
-  <a href="/" class="btn btn-secondary mt-3">Zurück</a>
+  <a th:href="@{/}" class="btn btn-secondary mt-3">Zurück</a>
 </div>
 </body>
 </html>

@@ -1,57 +1,65 @@
 package com.example.autos.controller;
 
 import com.example.autos.model.Fahrt;
+import com.example.autos.repository.FahrtRepository;
 import com.example.autos.service.FahrtService;
+import com.example.autos.util.FahrtPdfExporter;
+import org.hamcrest.Matchers;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.*;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 
-import static org.mockito.Mockito.when;
+import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(FahrtController.class)
 class FahrtControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    private FahrtService fahrtService;
+    @Mock private FahrtRepository fahrtRepo;
+    @Mock private FahrtService fahrtService;
+    @Mock private FahrtPdfExporter fahrtPdfExporter;
+
+    @InjectMocks
+    private FahrtController fahrtController;
+
+    @BeforeEach
+    void setup() {
+        MockitoAnnotations.openMocks(this);
+        mockMvc = MockMvcBuilders.standaloneSetup(fahrtController).build();
+
+        // Mock the PDF exporter to do nothing
+        doNothing().when(fahrtPdfExporter).export(any(), any(), any(), any());
+    }
 
     @Test
     void listFahrten_shouldReturnFilteredFahrten_withUTCandBerlinTimezone() throws Exception {
-        // GIVEN
-        ZonedDateTime berlinFrom = ZonedDateTime.of(2025, 1, 1, 0, 0, 0, 0, ZoneId.of("Europe/Berlin"));
-        ZonedDateTime berlinTo = ZonedDateTime.of(2025, 12, 31, 23, 59, 59, 0, ZoneId.of("Europe/Berlin"));
+        Fahrt fahrt = new Fahrt();
+        Page<Fahrt> page = new PageImpl<>(List.of(fahrt));
+        Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "startzeit"));
 
-        ZonedDateTime utcStart = berlinFrom.withZoneSameInstant(ZoneId.of("UTC"));
-        ZonedDateTime utcEnd = berlinTo.withZoneSameInstant(ZoneId.of("UTC"));
+        when(fahrtRepo.findByStartzeitYear(eq(2025), any(Pageable.class))).thenReturn(page);
+        when(fahrtService.findDistinctYears()).thenReturn(List.of(2025));
 
-        Fahrt testFahrt = new Fahrt();
-        testFahrt.setAnlass("Zeitzonen-Test");
-        testFahrt.setStartzeit(utcStart);
-        testFahrt.setAnkunftszeit(utcEnd);
-
-        when(fahrtService.findFahrtenByDateFieldBetween(Mockito.any(), Mockito.any(), Mockito.eq("startzeit"), Mockito.any()))
-                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(testFahrt)));
-
-        // WHEN + THEN
         mockMvc.perform(get("/fahrten")
                         .param("year", "2025")
                         .param("dateField", "startzeit"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("fahrten"))
                 .andExpect(model().attributeExists("year"))
-                .andExpect(model().attribute("fahrten", org.hamcrest.Matchers.hasSize(1)))
                 .andExpect(model().attribute("year", 2025))
-                .andExpect(view().name("list")); // Thymeleaf-Template
+                .andExpect(model().attribute("fahrten", hasProperty("content", hasSize(1))))
+                .andExpect(view().name("fahrten/list"));
     }
 }

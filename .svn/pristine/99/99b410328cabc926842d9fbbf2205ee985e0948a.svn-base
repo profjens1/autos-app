@@ -1,6 +1,0 @@
-<tbody th:fragment="tableBody">
-    <tr th:each="auto : ${autos}">
-        <td th:text="${auto.id}"></td>
-        <td th:text="${auto.kennzeichen}"></td>
-    </tr>
-</tbody>

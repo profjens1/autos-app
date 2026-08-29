@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface FahrtRepository extends JpaRepository<Fahrt, Long>, JpaSpecificationExecutor<Fahrt> {
@@ -38,6 +39,8 @@ public interface FahrtRepository extends JpaRepository<Fahrt, Long>, JpaSpecific
     List<Fahrt> findByStartzeitBetween(ZonedDateTime from, ZonedDateTime to);
 
     List<Fahrt> findByStartzeitBetweenAndTyp(ZonedDateTime from, ZonedDateTime to, Integer typ);
+
+    Optional<Fahrt> findTopByOrderByStartzeitDesc();
 
 /* Gemini
     @Query("SELECT f FROM Fahrt f WHERE f.departureTime >= :start AND f.departureTime <= :end")

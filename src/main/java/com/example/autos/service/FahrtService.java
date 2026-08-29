@@ -137,26 +137,19 @@ public class FahrtService {
         fahrt.setId(dto.getId());
         fahrt.setAnlass(dto.getAnlass());
         fahrt.setKmStart(dto.getKmStart());
-        fahrt.setKmEnde(dto.getKmEnde());
-
-        if (dto.getKmStart() != null && dto.getKmEnde() != null) {
-            fahrt.setKmGesamt(dto.getKmEnde() - dto.getKmStart());
-        }
+        fahrt.setKmEnde(dto.getKmStart());              // gleichen Wert annehmen
+        fahrt.setKmGesamt(dto.getKmStart());
 
         ZoneId zone = ZoneId.systemDefault();
         if (dto.getStartzeit() != null) {
-            fahrt.setStartzeit(dto.getStartzeit().atZone(zone));
-        }
-        if (dto.getAnkunftszeit() != null) {
-            fahrt.setAnkunftszeit(dto.getAnkunftszeit().atZone(zone));
+            // Wandelt Datum-String in LocalDateTime mit 00:00 Uhr
+            LocalDate datum = dto.getStartzeit().atStartOfDay().toLocalDate(); // richtig!
+            ZonedDateTime zoned = datum.atTime(LocalTime.MIDNIGHT).atZone(zone);
+            fahrt.setStartzeit(zoned);
+            fahrt.setAnkunftszeit(zoned);
         }
 
         fahrt.setTyp(dto.getTyp());
-
-        if (dto.getAutoId() != null) {
-            fahrt.setAuto(autoService.findById(dto.getAutoId())
-                    .orElseThrow(() -> new IllegalArgumentException("Auto nicht gefunden")));
-        }
 
         if (dto.getZielId() != null) {
             fahrt.setZiel(zielService.findById(dto.getZielId())

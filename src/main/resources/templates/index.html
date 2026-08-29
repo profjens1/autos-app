@@ -21,10 +21,19 @@
 
 <div class="container mt-5">
     <div class="text-center">
-        <h1 class="mb-4">Willkommen zur Autos Verwaltungs-App</h1>
+        <h1 class="mb-4">Willkommen zur Autos Verwaltungs-App Version 1.0</h1>
         <p class="lead">Wählen Sie einen Bereich zur Verwaltung:</p>
 
         <div class="row justify-content-center mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="card shadow">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Fahrten verwalten</h5>
+                        <p class="card-text">Fahrten anzeigen, bearbeiten und hinzufügen.</p>
+                        <a th:href="@{/fahrten}" class="btn btn-primary">Zu den Fahrten</a>
+                    </div>
+                </div>
+            </div>
             <div class="col-md-4 mb-3">
                 <div class="card shadow">
                     <div class="card-body text-center">
@@ -38,29 +47,33 @@
             <div class="col-md-4 mb-3">
                 <div class="card shadow">
                     <div class="card-body text-center">
+                        <h5 class="card-title">Fahrzeugbelege</h5>
+                        <p class="card-text">Rechnungen, Steuer, Versicherung und Zulassung je Fahrzeug.</p>
+                        <a th:href="@{/belege}" class="btn btn-primary">Zu den Belegen</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow">
+                    <div class="card-body text-center">
                         <h5 class="card-title">Benutzerverwaltung</h5>
                         <p class="card-text">Benutzer verwalten und registrieren.</p>
                         <a th:href="@{/register}" class="btn btn-secondary">Benutzer verwalten</a>
                     </div>
                 </div>
             </div>
-        </div>
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a class="navbar-brand" href="/">AutosApp</a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav mr-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/autos">Autos</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/fahrten">Fahrten</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/register">Benutzer verwalten</a>
-                    </li>
-                </ul>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Zieleverwaltung</h5>
+                        <p class="card-text">Ziele verwalten und registrieren.</p>
+                        <a th:href="@{/ziele}" class="btn btn-secondary">Ziele verwalten</a>
+                    </div>
+                </div>
             </div>
-        </nav>
+        </div>
     </div>
 </div>
 

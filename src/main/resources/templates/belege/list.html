@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Fahrzeugbelege</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<a th:href="@{/}" class="btn btn-outline-primary me-2 mt-3 ms-3">🏠 Home</a>
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Fahrzeugbelege</h2>
+        <a th:href="@{/autos}" class="btn btn-outline-secondary">Zu den Fahrzeugen</a>
+    </div>
+
+    <form method="get" th:action="@{/belege}" class="mb-4">
+        <div class="input-group">
+            <label class="input-group-text" for="autoId">Fahrzeug</label>
+            <select class="form-select" id="autoId" name="autoId" onchange="this.form.submit()">
+                <option value="" th:selected="${autoId == null}">Alle Fahrzeuge</option>
+                <option th:each="a : ${autos}"
+                        th:value="${a.id}"
+                        th:selected="${autoId != null and autoId == a.id}"
+                        th:text="${a.kennzeichen} + (${a.make} != null ? ' — ' + ${a.make} + ' ' + ${a.model} : '')">
+                </option>
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Filtern</button>
+        </div>
+    </form>
+
+    <div class="alert alert-light border d-flex justify-content-between align-items-center">
+        <span>
+            <strong th:text="${#lists.size(belege)}">0</strong> Belege
+            <span th:if="${anzahlOhneBetrag > 0}" class="text-muted">
+                (davon <span th:text="${anzahlOhneBetrag}">0</span> ohne Betrag)
+            </span>
+        </span>
+        <span>
+            Summe brutto:
+            <strong th:text="${#numbers.formatDecimal(summe, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</strong>
+        </span>
+    </div>
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+        <tr>
+            <th>Datum</th>
+            <th>Fahrzeug</th>
+            <th>Belegart</th>
+            <th>Firma</th>
+            <th class="text-end">km</th>
+            <th class="text-end">Brutto</th>
+            <th>PDF</th>
+            <th>Details</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${belege}">
+            <td th:text="${#temporals.format(b.belegdatum, 'dd.MM.yyyy')}">01.01.2020</td>
+            <td>
+                <span th:text="${b.auto != null ? b.auto.kennzeichen : '—'}">KZ</span>
+                <div class="small text-muted"
+                     th:if="${b.kennzeichen != null and b.auto != null and b.kennzeichen != b.auto.kennzeichen}"
+                     th:text="'Beleg: ' + ${b.kennzeichen}">abweichend</div>
+            </td>
+            <td th:text="${b.belegart}">Rechnung</td>
+            <td th:text="${b.firma}">Firma</td>
+            <td class="text-end" th:text="${b.kmStand != null ? #numbers.formatInteger(b.kmStand, 1, 'POINT') : '—'}">0</td>
+            <td class="text-end">
+                <span th:if="${b.brutto != null}"
+                      th:text="${#numbers.formatDecimal(b.brutto, 1, 'POINT', 2, 'COMMA')} + ' €'">0,00 €</span>
+                <span th:unless="${b.brutto != null}" class="text-muted" title="Auf dem Dokument ist kein Betrag ausgewiesen">—</span>
+            </td>
+            <td>
+                <a th:each="d : ${b.pdfDateien}"
+                   th:href="@{/belege/{id}/pdf(id=${b.id}, datei=${d})}"
+                   target="_blank"
+                   class="btn btn-sm btn-outline-danger mb-1"
+                   th:title="${d}">PDF</a>
+                <span th:if="${#lists.isEmpty(b.pdfDateien)}" class="text-muted">—</span>
+            </td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary" type="button"
+                        data-bs-toggle="collapse" th:attr="data-bs-target='#d' + ${b.id}">
+                    mehr
+                </button>
+            </td>
+        </tr>
+        <tr th:each="b : ${belege}" class="collapse" th:id="'d' + ${b.id}">
+            <td colspan="8" class="bg-light">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-2">Belegnummer</dt>
+                    <dd class="col-sm-4" th:text="${b.belegnummer ?: '—'}">—</dd>
+                    <dt class="col-sm-2">Rechnungsnummer</dt>
+                    <dd class="col-sm-4" th:text="${b.rechnungsnummer ?: '—'}">—</dd>
+
+                    <dt class="col-sm-2">Netto</dt>
+                    <dd class="col-sm-4" th:text="${b.netto != null ? #numbers.formatDecimal(b.netto, 1, 'POINT', 2, 'COMMA') + ' €' : '—'}">—</dd>
+                    <dt class="col-sm-2">MwSt</dt>
+                    <dd class="col-sm-4">
+                        <span th:if="${b.mwst != null}" th:text="${#numbers.formatDecimal(b.mwst, 1, 'POINT', 2, 'COMMA')} + ' €'">—</span>
+                        <span th:unless="${b.mwst != null}" class="text-muted"
+                              title="Keine Umsatzsteuer, etwa bei Versicherungsbeitraegen oder Kfz-Steuer">—</span>
+                    </dd>
+
+                    <dt class="col-sm-2">Zahlungsart</dt>
+                    <dd class="col-sm-10" th:text="${b.zahlungsart ?: '—'}">—</dd>
+
+                    <dt class="col-sm-2">Leistungen</dt>
+                    <dd class="col-sm-10" th:text="${b.leistungen ?: '—'}">—</dd>
+
+                    <dt class="col-sm-2">Bemerkung</dt>
+                    <dd class="col-sm-10" th:text="${b.bemerkung ?: '—'}">—</dd>
+                </dl>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(belege)}">
+            <td colspan="8" class="text-center text-muted py-4">Keine Belege gefunden.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

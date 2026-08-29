@@ -3,9 +3,11 @@ global:
 
 scrape_configs:
   - job_name: 'spring-boot'
-    metrics_path: '/actuator/prometheus'
+    # Die App lauscht im Container auf 8080 (Standard-Port, server.port ist nirgends gesetzt).
+    # Der Pfad enthaelt den context-path /app aus application-docker.properties.
+    metrics_path: '/app/actuator/prometheus'
     static_configs:
-      - targets: ['app:8081']
+      - targets: ['app:8080']
 
   - job_name: 'node-exporter'
     static_configs:

@@ -1,4 +1,12 @@
-version: "3.9"
+# Diese Datei muss dem laufenden Stand auf js-fb5 entsprechen.
+# Referenz ist der laufende Stack (docker inspect autos-app-deploy_*_1),
+# nicht die frueheren Repo-Werte - die wichen in Ports, Volumes und
+# Grafana-Image ab und haetten beim Deploy Daten und Konfiguration zerstoert.
+#
+# Alle Ports binden bewusst nur auf 127.0.0.1: oeffentlich erreichbar ist der
+# Stack ausschliesslich ueber den Apache-vHost auf Port 2042
+# (http://js-fb5.w-hs.de:2042/app/), der TLS und Security-Header setzt.
+version: "3.8"
 
 services:
   app:
@@ -9,9 +17,16 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_PROFILES_ACTIVE: docker
     ports:
-        - "2042:8081"  # External access to your Spring Boot app
+      # Container-intern lauscht Spring Boot auf 8080 (server.port ist nicht gesetzt).
+      # Apache auf 2042 leitet auf 127.0.0.1:8081 weiter.
+      - "127.0.0.1:8081:8080"
+    volumes:
+      # Belegarchiv nur lesend einbinden: die App liefert die PDFs aus,
+      # soll sie aber weder aendern noch loeschen koennen.
+      - /home/profjens/fahrzeugbelege:/app/belege:ro
     depends_on:
       - db
+    restart: unless-stopped
 
   db:
     image: postgres:16
@@ -20,9 +35,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "2040:5432"  # External access to Postgres (if needed)
+      - "127.0.0.1:2040:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4
@@ -30,36 +46,47 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
-      - "2041:80"  # External access to pgAdmin
+      - "127.0.0.1:2041:80"
+    volumes:
+      # Ohne dieses Volume gehen die in pgAdmin angelegten Server-Verbindungen verloren.
+      - pgadmin-data:/var/lib/pgadmin
     depends_on:
       - db
+    restart: unless-stopped
 
   prometheus:
     image: prom/prometheus
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      # Ohne dieses Volume ist die komplette Metrik-Historie nach jedem Deploy weg.
+      - prometheus-data:/prometheus
     ports:
-      - "2043:9090"  # External Prometheus UI
+      - "127.0.0.1:2043:9090"
     depends_on:
       - app
+    restart: unless-stopped
 
   grafana:
-    image: grafana/grafana
+    # Version bewusst gepinnt (Security-Release). "latest" wuerde beim naechsten
+    # Deploy ungeprueft hochziehen.
+    image: grafana/grafana:12.3.6-security-04
     ports:
-      - "2044:3000"  # External Grafana UI
+      # 2044 ist auf dem Host von hausverwaltung2027 belegt -> 2046.
+      - "127.0.0.1:2046:3000"
     volumes:
-      - grafana-data:/var/lib/grafana
-      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards
-      - ./grafana/provisioning:/etc/grafana/provisioning/datasources
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - prometheus
+    restart: unless-stopped
 
   node-exporter:
     image: prom/node-exporter
     ports:
-      - "2045:9100"  # External access if needed (usually Prometheus scrapes internally)
+      - "127.0.0.1:2045:9100"
     restart: unless-stopped
 
 volumes:
   db-data:
-  grafana-data:
+  pgadmin-data:
+  prometheus-data:

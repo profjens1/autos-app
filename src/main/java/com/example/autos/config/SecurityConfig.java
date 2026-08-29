@@ -48,29 +48,35 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**").permitAll()
+                        .requestMatchers(
+                                "/",
+                                "/login",
+                                "/register",
+                                "/css/**",
+                                "/js/**",
+                                "/actuator/**",  // 👈 alle Actuator-Endpunkte (Pfad ist relativ zum context-path /app)
+                                "/error"         // sonst wird jeder 404 zu einem Login-Redirect und verdeckt den echten Fehler
+                        ).permitAll()
                         .requestMatchers("/users/**").hasRole("ADMIN")
                         .requestMatchers("/autos/**").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers("/belege/**").hasAnyRole("ADMIN", "USER")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?error=true")
-                        .usernameParameter("username")
-                        .passwordParameter("password")
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout=true")
-                        .permitAll()
                 )
-                .csrf(withDefaults());
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/actuator/**")
+                );
 
         return http.build();
     }
+
 
     @Bean
     public AuthenticationProvider authenticationProvider() {

@@ -1,0 +1,31 @@
+Sonderfall: deploy-autos.sh
+==========================
+
+Die Datei deploy-autos.sh DARF ins SVN eingecheckt werden.
+
+ABER es gelten folgende zwingende Regeln:
+
+1) KEINE sensiblen Daten
+   - keine Passwörter
+   - keine Tokens
+   - keine privaten SSH-Keys
+   - keine Secrets
+
+2) KEINE host-spezifischen Pfade
+   ❌ z.B. /Users/jens/..., /home/profjens/...
+   ✔️ stattdessen relative Pfade oder Variablen
+
+3) Datei muss ausführbar sein
+   Nach dem Checkout ggf. ausführen:
+     chmod +x deploy-autos.sh
+
+   Im SVN sollte gesetzt sein:
+     svn propset svn:executable ON deploy-autos.sh
+
+Zweck der Datei:
+- Lokales & manuelles Deployment
+- Keine CI/CD-Logik
+- Keine produktiven Secrets
+
+Letzte Prüfung: __________________
+

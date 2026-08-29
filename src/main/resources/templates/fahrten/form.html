@@ -47,35 +47,16 @@
 
     <!-- Startzeit -->
     <div class="mb-3">
-      <label class="form-label">Startzeit:</label>
-      <input type="datetime-local" class="form-control" th:field="*{startzeit}" />
+      <label for="startzeit">Startdatum:</label>
+      <input type="date" id="startzeit" name="startzeit"
+             class="form-control" required
+             th:value="${fahrtDto.startzeit != null} ? ${#temporals.format(fahrtDto.startzeit, 'yyyy-MM-dd')} : ''" />
     </div>
 
-    <!-- Ankunftszeit -->
+    <!-- KM Gesamt -->
     <div class="mb-3">
-      <label class="form-label">Ankunftszeit:</label>
-      <input type="datetime-local" class="form-control" th:field="*{ankunftszeit}" />
-    </div>
-
-    <!-- KM Start -->
-    <div class="mb-3">
-      <label class="form-label">Kilometer Start:</label>
+      <label class="form-label">Kilometer Gesamt:</label>
       <input type="number" class="form-control" th:field="*{kmStart}" />
-    </div>
-
-    <!-- KM Ende -->
-    <div class="mb-3">
-      <label class="form-label">Kilometer Ende:</label>
-      <input type="number" class="form-control" th:field="*{kmEnde}" />
-    </div>
-
-    <!-- Auto -->
-    <div class="mb-3">
-      <label class="form-label">Auto:</label>
-      <select class="form-select" th:field="*{autoId}">
-        <option value="">Bitte wählen</option>
-        <option th:each="auto : ${autos}" th:value="${auto.id}" th:text="${auto.kennzeichen}"></option>
-      </select>
     </div>
 
     <!-- Ziel -->
